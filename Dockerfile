@@ -9,12 +9,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Copy only requirements to leverage Docker cache
-COPY requirements.txt .
+# Install the application and its dependencies from pyproject.toml
+COPY pyproject.toml README.md LICENSE ./
+COPY main.py config.py ./
+COPY apps ./apps
+COPY services ./services
+COPY utils ./utils
 
 # Install Python dependencies into a separate directory
 RUN pip install --upgrade pip \
-    && pip install --prefix=/install -r requirements.txt
+    && pip install --prefix=/install .
 
 # ===== Stage 2: Runtime image =====
 FROM python:3.12-slim

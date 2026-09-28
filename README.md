@@ -1,5 +1,10 @@
 # Load testing hub API
 
+[![CI](https://github.com/Nikita-Filonov/load-testing-hub-api/actions/workflows/workflow-test.yml/badge.svg)](https://github.com/Nikita-Filonov/load-testing-hub-api/actions/workflows/workflow-test.yml)
+[![codecov](https://codecov.io/gh/Nikita-Filonov/load-testing-hub-api/branch/main/graph/badge.svg)](https://codecov.io/gh/Nikita-Filonov/load-testing-hub-api)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/github/license/Nikita-Filonov/load-testing-hub-api)](./LICENSE)
+
 If you have any questions, you can ask [@Nikita Filonov](https://t.me/sound_right)
 
 ## 🚀 Quick Start
@@ -96,14 +101,16 @@ docker compose up -d
 git clone https://github.com/Nikita-Filonov/load-testing-hub-api.git
 cd load-testing-hub-api
 
-pip install -r requirements.txt
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
 uvicorn main:app --reload
 ```
 
 ## Apply migrations
 
 ```shell
-alemibc upgrade head
+alembic upgrade head
 ```
 
 ## Architecture
