@@ -1,0 +1,63 @@
+from types import SimpleNamespace
+
+from apps.services.controllers.services import create_service, delete_service, update_service
+from apps.services.schema.services import CreateServiceRequest, UpdateServiceRequest
+
+
+async def test_create_service_passes_validated_fields_to_repository(
+    services_repository: SimpleNamespace,
+) -> None:
+    request = CreateServiceRequest(
+        url="https://service.example.com",
+        name="Example service",
+        cluster="production",
+        namespace="load-tests",
+    )
+
+    response = await create_service(request, services_repository)
+
+    services_repository.create.assert_awaited_once_with(
+        {
+            "url": "https://service.example.com/",
+            "name": "Example service",
+            "cluster": "production",
+            "namespace": "load-tests",
+        }
+    )
+    assert response.details.id == 7
+    assert response.details.number_of_load_test_results == 5
+
+
+async def test_update_service_sends_only_provided_fields(
+    services_repository: SimpleNamespace,
+) -> None:
+    response = await update_service(7, UpdateServiceRequest(name="New name"), services_repository)
+
+    services_repository.update.assert_awaited_once_with(7, {"name": "New name"})
+    assert response.details.id == 7
+
+
+async def test_delete_service_clears_related_records(
+    services_repository: SimpleNamespace,
+    scenarios_repository: SimpleNamespace,
+    integrations_repository: SimpleNamespace,
+    method_results_repository: SimpleNamespace,
+    load_test_results_repository: SimpleNamespace,
+) -> None:
+    await delete_service(
+        7,
+        services_repository,
+        scenarios_repository,
+        integrations_repository,
+        method_results_repository,
+        load_test_results_repository,
+    )
+
+    services_repository.delete.assert_awaited_once_with(7)
+    for repository in (
+        scenarios_repository,
+        integrations_repository,
+        method_results_repository,
+        load_test_results_repository,
+    ):
+        repository.delete.assert_awaited_once_with(service_id=7)

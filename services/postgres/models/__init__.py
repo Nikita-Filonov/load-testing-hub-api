@@ -9,3 +9,17 @@ from services.postgres.models.ratio_results import RatioResultsModel
 from services.postgres.models.scenario_settings import ScenarioSettingsModel
 from services.postgres.models.scenarios import ScenariosModel
 from services.postgres.models.services import ServicesModel
+
+__all__ = [
+    "CompareSettingsModel",
+    "ExceptionResultsModel",
+    "IntegrationsModel",
+    "LoadTestResultsModel",
+    "LoadTestResultsHistoryModel",
+    "MethodResultsModel",
+    "MethodResultsHistoryModel",
+    "RatioResultsModel",
+    "ScenarioSettingsModel",
+    "ScenariosModel",
+    "ServicesModel",
+]

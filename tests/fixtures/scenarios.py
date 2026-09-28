@@ -1,0 +1,34 @@
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+
+from apps.services.schema.scenarios import ScenarioTag
+
+
+@pytest.fixture
+def scenario_record() -> SimpleNamespace:
+    return SimpleNamespace(
+        id=12,
+        name="Baseline",
+        tags=[ScenarioTag.LATEST],
+        version="v1",
+        file="baseline.py",
+        ratio_total=[],
+        ratio_per_class=[],
+        number_of_users=10,
+        runtime_duration="5m",
+    )
+
+
+@pytest.fixture
+def scenarios_repository(scenario_record: SimpleNamespace) -> SimpleNamespace:
+    return SimpleNamespace(
+        create=AsyncMock(return_value=scenario_record),
+        delete=AsyncMock(),
+    )
+
+
+@pytest.fixture
+def scenario_settings_repository() -> SimpleNamespace:
+    return SimpleNamespace(get_or_create=AsyncMock())
