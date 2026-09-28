@@ -17,10 +17,31 @@ def load_test_result() -> SimpleNamespace:
 def load_test_results_repository(load_test_result: SimpleNamespace) -> SimpleNamespace:
     return SimpleNamespace(
         get_by_id=AsyncMock(return_value=load_test_result),
+        get_previous=AsyncMock(),
+        get_averages=AsyncMock(),
+        filter=AsyncMock(),
+        filter_with_pagination=AsyncMock(),
+        filter_by_ids=AsyncMock(),
+        filter_by_ids_groped=AsyncMock(),
+        create=AsyncMock(),
+        update=AsyncMock(),
         delete=AsyncMock(),
     )
 
 
 @pytest.fixture
 def method_results_repository() -> SimpleNamespace:
-    return SimpleNamespace(delete=AsyncMock())
+    return SimpleNamespace(
+        get_by_id=AsyncMock(),
+        get_by_method=AsyncMock(),
+        get_previous=AsyncMock(),
+        get_averages=AsyncMock(),
+        get_averages_for_method_results=AsyncMock(),
+        filter=AsyncMock(),
+        filter_with_distinct_by_method=AsyncMock(),
+        filter_by_load_test_result_id=AsyncMock(),
+        filter_by_load_test_result_ids_groped=AsyncMock(),
+        filter_groped_by_id=AsyncMock(),
+        create_multiple=AsyncMock(),
+        delete=AsyncMock(),
+    )

@@ -9,13 +9,24 @@ from services.postgres.models.integrations import IntegrationsModel
 
 @pytest.fixture
 def integration_model() -> IntegrationsModel:
-    return IntegrationsModel(url_template="{base_url}/app?from={from_time}&to={to_time}")
+    return IntegrationsModel(
+        id=4,
+        name="Dashboard",
+        service_id=7,
+        system_type="KIBANA",
+        environment_type="INTERNAL",
+        order_index=2,
+        url_template="{base_url}/app?from={from_time}&to={to_time}",
+    )
 
 
 @pytest.fixture
 def integrations_repository(integration_model: IntegrationsModel) -> SimpleNamespace:
     return SimpleNamespace(
         get_by_id=AsyncMock(return_value=integration_model),
+        filter=AsyncMock(return_value=[integration_model]),
+        create=AsyncMock(return_value=integration_model),
+        update=AsyncMock(return_value=integration_model),
         delete=AsyncMock(),
     )
 

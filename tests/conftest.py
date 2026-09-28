@@ -1,4 +1,5 @@
 pytest_plugins = (
+    "tests.fixtures.domain",
     "tests.fixtures.api",
     "tests.fixtures.services",
     "tests.fixtures.scenarios",

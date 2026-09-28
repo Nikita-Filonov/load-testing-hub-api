@@ -1,0 +1,118 @@
+from collections.abc import Callable
+from types import SimpleNamespace
+
+from apps.results.controllers.load_test_results.controllers import (
+    create_load_test_result,
+    delete_load_test_result,
+    update_load_test_result,
+)
+from apps.results.controllers.load_test_results.details import get_load_test_result_details
+from apps.results.controllers.load_test_results.results import get_load_test_results
+from apps.results.schema.load_test_results.results import (
+    CreateLoadTestResultRequest,
+    GetLoadTestResultDetailsQuery,
+    GetLoadTestResultsQuery,
+    UpdateLoadTestResultQuery,
+    UpdateLoadTestResultRequest,
+)
+from tests.fixtures.domain import END, START, Record, metric_values
+
+
+def _list_query(limit: int = 1, offset: int = 0) -> GetLoadTestResultsQuery:
+    return GetLoadTestResultsQuery(
+        serviceId=7, scenarioId=12, limit=limit, offset=offset,
+        startedAt=None, finishedAt=None, triggerCIProjectVersion=None,
+    )
+
+
+async def test_result_list_trims_extra_page_item_and_compares_to_previous(
+    record_factory: Callable[..., Record],
+    load_result_record: Record,
+    compare_settings_repository: SimpleNamespace,
+    load_test_results_repository: SimpleNamespace,
+) -> None:
+    load_result_record.requests_per_second = 120
+    load_result_record.average_response_time = 80
+    previous = record_factory(id=10, requests_per_second=100, average_response_time=100)
+    load_test_results_repository.filter_with_pagination.return_value = ([load_result_record, previous], 8)
+    load_test_results_repository.get_averages.return_value = record_factory()
+    query = _list_query(offset=2)
+
+    response = await get_load_test_results(query, compare_settings_repository, load_test_results_repository)
+
+    load_test_results_repository.filter_with_pagination.assert_awaited_once_with(**query.model_dump())
+    load_test_results_repository.get_averages.assert_awaited_once_with(service_id=7, scenario_id=12)
+    assert (response.total, response.limit, response.offset) == (8, 1, 2)
+    assert len(response.items) == 1
+    assert response.items[0].id == 11
+    assert response.items[0].compare.previous_id == 10
+    assert response.items[0].compare.compare_with_previous.compare == 20
+
+
+async def test_result_list_accepts_empty_page(
+    record_factory: Callable[..., Record],
+    compare_settings_repository: SimpleNamespace,
+    load_test_results_repository: SimpleNamespace,
+) -> None:
+    load_test_results_repository.filter_with_pagination.return_value = ([], 0)
+    load_test_results_repository.get_averages.return_value = record_factory()
+
+    response = await get_load_test_results(_list_query(), compare_settings_repository, load_test_results_repository)
+
+    assert response.items == []
+    assert response.total == 0
+
+
+async def test_result_details_include_average_and_previous_comparison(
+    record_factory: Callable[..., Record],
+    load_result_record: Record,
+    compare_settings_repository: SimpleNamespace,
+    load_test_results_repository: SimpleNamespace,
+) -> None:
+    previous = record_factory(id=10, requests_per_second=80)
+    load_test_results_repository.get_by_id.return_value = load_result_record
+    load_test_results_repository.get_previous.return_value = previous
+    load_test_results_repository.get_averages.return_value = record_factory(requests_per_second=80)
+
+    response = await get_load_test_result_details(
+        11, GetLoadTestResultDetailsQuery(scenarioId=12),
+        compare_settings_repository, load_test_results_repository,
+    )
+
+    load_test_results_repository.get_previous.assert_awaited_once_with(
+        service_id=7, scenario_id=12, load_test_result_id=11
+    )
+    assert response.details.id == 11
+    assert response.details.duration == 3600
+    assert response.details.compare.previous_id == 10
+    assert response.details.compare.compare_with_average.requests_per_second.expected == 80
+
+
+async def test_result_create_update_and_delete_use_expected_repository_calls(
+    record_factory: Callable[..., Record],
+    load_result_record: Record,
+    compare_settings_repository: SimpleNamespace,
+    load_test_results_repository: SimpleNamespace,
+    method_results_repository: SimpleNamespace,
+) -> None:
+    load_test_results_repository.create.return_value = load_result_record
+    load_test_results_repository.get_by_id.return_value = load_result_record
+    load_test_results_repository.get_averages.return_value = record_factory()
+    request = CreateLoadTestResultRequest(
+        **metric_values(), serviceId=7, scenarioId=12, startedAt=START, finishedAt=END,
+        triggerCIJobUrl=None, triggerCIPipelineUrl=None, triggerCIProjectVersion=None,
+        loadTestsCIJobUrl=None, loadTestsCIPipelineUrl=None,
+    )
+
+    created = await create_load_test_result(request, compare_settings_repository, load_test_results_repository)
+    updated = await update_load_test_result(
+        11, UpdateLoadTestResultQuery(scenarioId=12), UpdateLoadTestResultRequest(comment="Reviewed"),
+        compare_settings_repository, load_test_results_repository,
+    )
+    await delete_load_test_result(11, method_results_repository, load_test_results_repository)
+
+    load_test_results_repository.create.assert_awaited_once_with(request.model_dump())
+    load_test_results_repository.update.assert_awaited_once_with(11, {"comment": "Reviewed"})
+    method_results_repository.delete.assert_awaited_once_with(load_test_result_id=11)
+    load_test_results_repository.delete.assert_awaited_once_with(load_test_result_id=11)
+    assert created.details.id == updated.details.id == 11
