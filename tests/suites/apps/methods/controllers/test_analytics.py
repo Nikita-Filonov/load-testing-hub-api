@@ -47,6 +47,7 @@ async def test_method_detail_analytics_filter_method_and_period(
 
     method_results_repository.filter.assert_awaited_once_with(
         method="GET /api/tests",
+        protocol=None,
         service_id=7,
         scenario_id=12,
         start_datetime=START,

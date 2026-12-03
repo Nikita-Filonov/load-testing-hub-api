@@ -22,6 +22,7 @@ async def get_compare_method_results_history_response_times(
     series = await service.methods(
         load_test_result_id=query.load_test_result_id,
         method=query.method,
+        protocol=query.protocol,
         reference_ids=query.compare_with_load_test_results,
     )
     return build_history_response(
@@ -36,6 +37,7 @@ async def get_compare_method_results_history_number_of_users(
     series = await service.methods(
         load_test_result_id=query.load_test_result_id,
         method=query.method,
+        protocol=query.protocol,
         reference_ids=query.compare_with_load_test_results,
     )
     return build_history_response(
@@ -50,6 +52,7 @@ async def get_compare_method_results_history_number_of_requests(
     series = await service.methods(
         load_test_result_id=query.load_test_result_id,
         method=query.method,
+        protocol=query.protocol,
         reference_ids=query.compare_with_load_test_results,
     )
     return build_history_response(
@@ -64,6 +67,7 @@ async def get_compare_method_results_history_requests_per_second(
     series = await service.methods(
         load_test_result_id=query.load_test_result_id,
         method=query.method,
+        protocol=query.protocol,
         reference_ids=query.compare_with_load_test_results,
     )
     return build_history_response(

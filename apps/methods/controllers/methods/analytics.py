@@ -25,8 +25,10 @@ async def get_method_details_percentiles_analytics(
     query: GetMethodDetailsAnalyticsQuery,
     service: MethodAnalyticsService,
 ) -> GetPercentilesAnalyticsResponse:
-    period = AnalyticsPeriod(**query.model_dump(exclude={"method"}))
-    results = await service.list_series(period=period, method=query.method)
+    period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
+    results = await service.list_series(
+        period=period, method=query.method, protocol=query.protocol
+    )
     return build_percentiles_analytics(results=results)
 
 
@@ -34,8 +36,10 @@ async def get_method_details_number_of_requests_analytics(
     query: GetMethodDetailsAnalyticsQuery,
     service: MethodAnalyticsService,
 ) -> GetNumberOfRequestsAnalyticsResponse:
-    period = AnalyticsPeriod(**query.model_dump(exclude={"method"}))
-    results = await service.list_series(period=period, method=query.method)
+    period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
+    results = await service.list_series(
+        period=period, method=query.method, protocol=query.protocol
+    )
     return build_number_of_requests_analytics(results=results)
 
 
@@ -43,8 +47,10 @@ async def get_method_details_requests_per_second_analytics(
     query: GetMethodDetailsAnalyticsQuery,
     service: MethodAnalyticsService,
 ) -> GetRequestsPerSecondAnalyticsResponse:
-    period = AnalyticsPeriod(**query.model_dump(exclude={"method"}))
-    results = await service.list_series(period=period, method=query.method)
+    period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
+    results = await service.list_series(
+        period=period, method=query.method, protocol=query.protocol
+    )
     return build_requests_per_second_analytics(results=results)
 
 
@@ -52,6 +58,8 @@ async def get_method_details_response_times_analytics(
     query: GetMethodDetailsAnalyticsQuery,
     service: MethodAnalyticsService,
 ) -> GetResponseTimesAnalyticsResponse:
-    period = AnalyticsPeriod(**query.model_dump(exclude={"method"}))
-    results = await service.list_series(period=period, method=query.method)
+    period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
+    results = await service.list_series(
+        period=period, method=query.method, protocol=query.protocol
+    )
     return build_response_times_analytics(results=results)

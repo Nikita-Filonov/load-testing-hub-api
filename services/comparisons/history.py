@@ -68,11 +68,17 @@ class ComparisonHistoryService:
         )
 
     async def methods(
-        self, load_test_result_id: int, method: str, reference_ids: list[int]
+        self,
+        load_test_result_id: int,
+        method: str,
+        reference_ids: list[int],
+        protocol: str | None = None,
     ) -> list[HistorySeries]:
         result = await self._methods.get_by_method(
-            method=method, load_test_result_id=load_test_result_id
+            method=method, load_test_result_id=load_test_result_id, protocol=protocol
         )
+        if result is None:
+            return []
         current = await self._method_history.filter_by_method_result_id(
             method_result_id=result.id
         )

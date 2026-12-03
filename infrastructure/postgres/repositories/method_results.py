@@ -72,10 +72,14 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         scenario_id: int | None = None,
         end_datetime: datetime | None = None,
         start_datetime: datetime | None = None,
+        protocol: str | None = None,
     ) -> Sequence[MethodResultsModel]:
         filters = (self.model.status == ModelStatus.ACTIVE,)
         if method:
             filters += (self.model.method == method,)
+
+        if protocol is not None:
+            filters += (self.model.protocol == protocol,)
 
         if service_id:
             filters += (self.model.service_id == service_id,)
@@ -186,7 +190,10 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         return await self.session.scalar(statement)
 
     async def get_by_method(
-        self, method: str, load_test_result_id: int | None = None
+        self,
+        method: str,
+        load_test_result_id: int | None = None,
+        protocol: str | None = None,
     ) -> MethodResultsModel | None:
         filters = (
             self.model.method == method,
@@ -194,6 +201,9 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         )
         if load_test_result_id:
             filters += (self.model.load_test_result_id == load_test_result_id,)
+
+        if protocol is not None:
+            filters += (self.model.protocol == protocol,)
 
         statement = select(self.model).where(*filters).order_by(self.model.id).limit(1)
         return await self.session.scalar(statement)

@@ -50,6 +50,8 @@ class MethodAnalyticsService:
         )
 
     async def list_series(
-        self, period: AnalyticsPeriod, method: str
+        self, period: AnalyticsPeriod, method: str, protocol: str | None = None
     ) -> Sequence[MethodResultsModel]:
-        return await self._results.filter(method=method, **asdict(period))
+        return await self._results.filter(
+            method=method, protocol=protocol, **asdict(period)
+        )

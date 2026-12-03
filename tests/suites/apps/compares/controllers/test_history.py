@@ -137,7 +137,7 @@ async def test_method_history_matches_method_ids_and_uses_short_title(
     )
 
     method_results_repository.get_by_method.assert_awaited_once_with(
-        method="GET /api/tests", load_test_result_id=11
+        method="GET /api/tests", load_test_result_id=11, protocol=None
     )
     method_results_repository.index_for_runs.assert_awaited_once_with(
         method="GET /api/tests", protocol="http", load_test_result_ids=[9]

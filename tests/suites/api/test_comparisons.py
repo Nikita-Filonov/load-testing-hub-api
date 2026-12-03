@@ -229,6 +229,15 @@ async def test_run_comparisons_keep_methods_separate_by_protocol(
     )["details"]
     assert (grpc["protocol"], grpc["requestsPerSecond"]) == ("grpc", 110)
 
+    for protocol, rates in (("http", [80, 120]), ("grpc", [40, 180])):
+        trend = response_json(
+            await api_client.get(
+                "methods/details-requests-per-second-analytics",
+                params={**workload.period, "method": HTTP_METHOD, "protocol": protocol},
+            )
+        )["analytics"]
+        assert sorted(point["requestsPerSecond"] for point in trend) == rates
+
 
 async def test_scenario_comparisons_use_the_same_target_settings(
     api_client: AsyncClient, workload: Workload
@@ -367,71 +376,77 @@ async def test_partial_weights_can_be_saved_and_used_in_comparisons(
     assert run["explanation"]["formula"] == "(0.5 ⋅ 50.0%) = 25.0%"
 
 
-async def test_method_history_references_use_the_current_method_protocol(
+async def test_method_history_filters_references_by_protocol(
     api_client: AsyncClient,
     histories: Workload,
 ) -> None:
-    response_json(
-        await api_client.post(
-            "method-results",
-            json={
-                "loadTestResultId": histories.previous_id,
-                "results": [
-                    {
-                        **metrics(rps=500),
-                        "method": HTTP_METHOD,
-                        "protocol": "grpc",
-                        "averageContentLength": 128,
-                        "serviceId": histories.service_id,
-                        "scenarioId": histories.scenario_id,
-                    }
-                ],
-            },
+    for run_id, rate in ((histories.previous_id, 500), (histories.current_id, 600)):
+        response_json(
+            await api_client.post(
+                "method-results",
+                json={
+                    "loadTestResultId": run_id,
+                    "results": [
+                        {
+                            **metrics(rps=rate),
+                            "method": HTTP_METHOD,
+                            "protocol": "grpc",
+                            "averageContentLength": 128,
+                            "serviceId": histories.service_id,
+                            "scenarioId": histories.scenario_id,
+                        }
+                    ],
+                },
+            )
         )
-    )
-    methods = response_json(
-        await api_client.get(
-            "method-results",
-            params={"loadTestResultId": histories.previous_id},
+        methods = response_json(
+            await api_client.get(
+                "method-results",
+                params={"loadTestResultId": run_id},
+            )
+        )["results"]
+        grpc_id = next(
+            row["id"]
+            for row in methods
+            if row["method"] == HTTP_METHOD and row["protocol"] == "grpc"
         )
-    )["results"]
-    other_protocol_id = next(
-        row["id"]
-        for row in methods
-        if row["method"] == HTTP_METHOD and row["protocol"] == "grpc"
-    )
-    response_json(
-        await api_client.post(
-            "method-results-history",
-            json={
-                "methodResultId": other_protocol_id,
-                "results": [
-                    {
-                        **metrics(rps=500),
-                        "datetime": START.isoformat(),
-                        "numberOfUsers": 10,
-                        "averageContentLength": 128,
-                    }
-                ],
-            },
+        response_json(
+            await api_client.post(
+                "method-results-history",
+                json={
+                    "methodResultId": grpc_id,
+                    "results": [
+                        {
+                            **metrics(rps=rate),
+                            "datetime": START.isoformat(),
+                            "numberOfUsers": 10,
+                            "averageContentLength": 128,
+                        }
+                    ],
+                },
+            )
         )
-    )
 
-    body = response_json(
-        await api_client.get(
-            "compares/compare-method-results-history-requests-per-second",
-            params={
-                "method": HTTP_METHOD,
-                "loadTestResultId": histories.current_id,
-                "compareWithLoadTestResults": histories.previous_id,
-            },
+    params = {
+        "method": HTTP_METHOD,
+        "loadTestResultId": histories.current_id,
+        "compareWithLoadTestResults": histories.previous_id,
+    }
+    for protocol, expected in (
+        (None, [[120, 121], [80, 81]]),
+        ("http", [[120, 121], [80, 81]]),
+        ("grpc", [[600], [500]]),
+        ("kafka", []),
+    ):
+        body = response_json(
+            await api_client.get(
+                "compares/compare-method-results-history-requests-per-second",
+                params={**params, "protocol": protocol}
+                if protocol is not None
+                else params,
+            )
         )
-    )
-
-    assert [
-        [point["metrics"]["requestsPerSecond"] for point in series["results"]]
-        for series in body["compares"]
-    ] == [
-        [120, 121],
-        [80, 81],
-    ]
+        assert [
+            [point["metrics"]["requestsPerSecond"] for point in series["results"]]
+            for series in body["compares"]
+        ] == expected
