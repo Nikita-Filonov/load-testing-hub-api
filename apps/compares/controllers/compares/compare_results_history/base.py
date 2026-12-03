@@ -21,7 +21,7 @@ def build_history_response(
         CompareResultsHistory[T](
             title=item.title,
             results=[
-                result_type(metrics=result.to_dict(), datetime=result.datetime)
+                result_type(metrics=result, datetime=result.datetime)
                 for result in item.results
             ],
         )

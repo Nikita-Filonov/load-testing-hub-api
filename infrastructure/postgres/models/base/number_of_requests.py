@@ -4,7 +4,7 @@ from typing import TypedDict
 from sqlalchemy import Column, Integer
 from sqlalchemy.orm import Mapped
 
-from infrastructure.postgres.orm.mixin_model import MixinModel
+from infrastructure.postgres.base import Base
 
 
 class NumberOfRequestsModelDict(TypedDict):
@@ -25,7 +25,7 @@ class NumberOfRequestsModelAverages:
     number_of_failures: float | None = 0.0
 
 
-class NumberOfRequestsModel(MixinModel):
+class NumberOfRequestsModel(Base):
     __abstract__ = True
 
     number_of_requests: Mapped[int] = Column(

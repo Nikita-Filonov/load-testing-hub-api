@@ -4,7 +4,7 @@ from typing import TypedDict
 from sqlalchemy import Column, Float
 from sqlalchemy.orm import Mapped
 
-from infrastructure.postgres.orm.mixin_model import MixinModel
+from infrastructure.postgres.base import Base
 
 
 class ContentLengthModelDict(TypedDict):
@@ -20,7 +20,7 @@ class ContentLengthModelAverages:
     average_content_length: float | None = 0.0
 
 
-class ContentLengthModel(MixinModel):
+class ContentLengthModel(Base):
     __abstract__ = True
 
     average_content_length: Mapped[float] = Column(

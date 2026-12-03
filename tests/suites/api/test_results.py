@@ -51,6 +51,12 @@ async def test_run_filters_pagination_and_previous_comparison_follow_the_page(
     assert (second["offset"], second["total"]) == (1, 2)
     assert [row["id"] for row in second["items"]] == [workload.previous_id]
 
+    empty_page = response_json(
+        await api_client.get("load-test-results", params={**scope, "limit": 0, "offset": 1})
+    )
+    assert (empty_page["limit"], empty_page["offset"], empty_page["total"]) == (0, 1, 2)
+    assert empty_page["items"] == []
+
     by_version = response_json(
         await api_client.get(
             "load-test-results",

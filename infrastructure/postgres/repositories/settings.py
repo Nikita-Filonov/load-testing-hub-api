@@ -1,19 +1,9 @@
-from typing import Generic, TypeVar
-
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from infrastructure.postgres.orm.mixin_model import MixinModel
-
-ModelT = TypeVar("ModelT", bound=MixinModel)
+from infrastructure.postgres.repositories.base import BasePostgresRepository, ModelT
 
 
-class BasePostgresRepository(Generic[ModelT]):
-    model: type[ModelT]
-
-    def __init__(self, session: AsyncSession):
-        self.session = session
-
+class SettingsRepository(BasePostgresRepository[ModelT]):
     async def get_or_create_by_primary_key(self, **identity: int) -> ModelT:
         existing = await self.session.get(self.model, identity)
         if existing is not None:

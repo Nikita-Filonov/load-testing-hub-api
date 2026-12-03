@@ -1,18 +1,24 @@
+from sqlalchemy import update
+
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import CompareSettingsModel
-from infrastructure.postgres.orm.repository import BasePostgresRepository
+from infrastructure.postgres.repositories.settings import SettingsRepository
 
 
-class CompareSettingsRepository(BasePostgresRepository[CompareSettingsModel]):
+class CompareSettingsRepository(SettingsRepository[CompareSettingsModel]):
     model = CompareSettingsModel
 
     async def get_or_create(self, service_id: int) -> CompareSettingsModel:
         return await self.get_or_create_by_primary_key(service_id=service_id)
 
-    async def update(self, service_id: int, data: dict) -> CompareSettingsModel:
-        return await self.model.update(
-            self.session, clause_filter=(self.model.service_id == service_id,), **data
+    async def update(self, service_id: int, data: dict) -> CompareSettingsModel | None:
+        statement = (
+            update(self.model)
+            .where(self.model.service_id == service_id)
+            .values(**data)
+            .returning(self.model)
         )
+        return await self.session.scalar(statement)
 
 
 async def get_compare_settings_repository(

@@ -4,7 +4,7 @@ from typing import TypedDict
 from sqlalchemy import Column, Float
 from sqlalchemy.orm import Mapped
 
-from infrastructure.postgres.orm.mixin_model import MixinModel
+from infrastructure.postgres.base import Base
 
 
 class PercentilesModelDict(TypedDict):
@@ -43,7 +43,7 @@ class PercentilesModelAverages:
     response_time_percentile_100: float | None = 0.0
 
 
-class PercentilesModel(MixinModel):
+class PercentilesModel(Base):
     __abstract__ = True
 
     response_time_percentile_50: Mapped[float] = Column(

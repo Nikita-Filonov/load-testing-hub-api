@@ -3,7 +3,7 @@ from datetime import datetime
 from itertools import groupby
 from typing import Sequence
 
-from sqlalchemy import func, select, tuple_
+from sqlalchemy import ColumnElement, func, select, tuple_, update
 from sqlalchemy.orm import joinedload
 
 from infrastructure.postgres.client import PostgresSession
@@ -17,8 +17,7 @@ from infrastructure.postgres.models.base.metrics import (
     MetricsModelDict,
 )
 from infrastructure.postgres.models.base.status import ModelStatus
-from infrastructure.postgres.orm.repository import BasePostgresRepository
-from infrastructure.postgres.orm.types import ColumnExpressionType
+from infrastructure.postgres.repositories.base import BasePostgresRepository
 
 
 @dataclass
@@ -43,7 +42,7 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         service_id: int | None = None,
         scenario_id: int | None = None,
         load_test_result_id: int | None = None,
-    ):
+    ) -> None:
         filters = ()
         if service_id:
             filters += (self.model.service_id == service_id,)
@@ -57,12 +56,14 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         if not filters:
             return
 
-        await self.model.update(
-            self.session, clause_filter=filters, status=ModelStatus.DELETED
+        statement = (
+            update(self.model).where(*filters).values(status=ModelStatus.DELETED)
         )
+        await self.session.execute(statement)
 
-    async def create_multiple(self, data: list[dict]):
-        await self.model.bulk_create(self.session, data)
+    async def create_multiple(self, data: list[dict]) -> None:
+        self.session.add_all([self.model(**row) for row in data])
+        await self.session.flush()
 
     async def filter(
         self,
@@ -71,7 +72,7 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         scenario_id: int | None = None,
         end_datetime: datetime | None = None,
         start_datetime: datetime | None = None,
-    ):
+    ) -> Sequence[MethodResultsModel]:
         filters = (self.model.status == ModelStatus.ACTIVE,)
         if method:
             filters += (self.model.method == method,)
@@ -85,9 +86,8 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         if end_datetime and start_datetime:
             filters += (self.model.created_at.between(start_datetime, end_datetime),)
 
-        return await self.model.filter(
-            self.session, order_by=(self.model.created_at,), clause_filter=filters
-        )
+        statement = select(self.model).where(*filters).order_by(self.model.created_at)
+        return (await self.session.scalars(statement)).all()
 
     async def index_for_runs(
         self,
@@ -98,17 +98,18 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         if not load_test_result_ids:
             return {}
 
-        results = await self.model.filter(
-            self.session,
-            options=(joinedload(self.model.load_test_result),),
-            order_by=(self.model.id,),
-            clause_filter=(
+        statement = (
+            select(self.model)
+            .where(
                 self.model.status == ModelStatus.ACTIVE,
                 self.model.method == method,
                 self.model.protocol == protocol,
                 self.model.load_test_result_id.in_(load_test_result_ids),
-            ),
+            )
+            .options(joinedload(self.model.load_test_result))
+            .order_by(self.model.id)
         )
+        results = (await self.session.scalars(statement)).all()
         return {result.id: result for result in results}
 
     async def filter_with_distinct_by_method(
@@ -137,36 +138,39 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
             if include_protocol_variants
             else (self.model.method,)
         )
-        return await self.model.filter(
-            self.session,
-            distinct=keys,
-            order_by=(*keys, self.model.id),
-            clause_filter=filters,
+        statement = (
+            select(self.model)
+            .where(*filters)
+            .distinct(*keys)
+            .order_by(*keys, self.model.id)
         )
+        return (await self.session.scalars(statement)).all()
 
     async def filter_by_load_test_result_id(
         self, load_test_result_id: int
     ) -> Sequence[MethodResultsModel]:
-        return await self.model.filter(
-            self.session,
-            order_by=(self.model.method, self.model.id),
-            clause_filter=(
+        statement = (
+            select(self.model)
+            .where(
                 self.model.status == ModelStatus.ACTIVE,
                 self.model.load_test_result_id == load_test_result_id,
-            ),
+            )
+            .order_by(self.model.method, self.model.id)
         )
+        return (await self.session.scalars(statement)).all()
 
     async def filter_by_load_test_result_ids_groped(
         self, load_test_result_ids: list[int]
     ) -> dict[int, Sequence[MethodResultsModel]]:
-        results = await self.model.filter(
-            self.session,
-            order_by=(self.model.load_test_result_id, self.model.id),
-            clause_filter=(
+        statement = (
+            select(self.model)
+            .where(
                 self.model.status == ModelStatus.ACTIVE,
                 self.model.load_test_result_id.in_(load_test_result_ids),
-            ),
+            )
+            .order_by(self.model.load_test_result_id, self.model.id)
         )
+        results = (await self.session.scalars(statement)).all()
 
         return {
             load_test_result_id: list(results)
@@ -176,13 +180,10 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         }
 
     async def get_by_id(self, method_result_id: int) -> MethodResultsModel | None:
-        return await self.model.get(
-            self.session,
-            clause_filter=(
-                self.model.id == method_result_id,
-                self.model.status == ModelStatus.ACTIVE,
-            ),
+        statement = select(self.model).where(
+            self.model.id == method_result_id, self.model.status == ModelStatus.ACTIVE
         )
+        return await self.session.scalar(statement)
 
     async def get_by_method(
         self, method: str, load_test_result_id: int | None = None
@@ -194,10 +195,8 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         if load_test_result_id:
             filters += (self.model.load_test_result_id == load_test_result_id,)
 
-        results = await self.model.filter(
-            self.session, limit=1, order_by=(self.model.id,), clause_filter=filters
-        )
-        return next(iter(results), None)
+        statement = select(self.model).where(*filters).order_by(self.model.id).limit(1)
+        return await self.session.scalar(statement)
 
     async def get_previous(
         self,
@@ -217,14 +216,10 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         if scenario_id:
             filters += (self.model.scenario_id == scenario_id,)
 
-        previous_results = await self.model.filter(
-            self.session,
-            limit=1,
-            order_by=(self.model.id.desc(),),
-            clause_filter=filters,
+        statement = (
+            select(self.model).where(*filters).order_by(self.model.id.desc()).limit(1)
         )
-
-        return previous_results[0] if len(previous_results) > 0 else None
+        return await self.session.scalar(statement)
 
     def _averages_scope(
         self,
@@ -232,7 +227,7 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         scenario_id: int | None,
         start_datetime: datetime | None,
         end_datetime: datetime | None,
-    ) -> ColumnExpressionType:
+    ) -> tuple[ColumnElement[bool], ...]:
         filters = (
             self.model.status == ModelStatus.ACTIVE,
             self.model.service_id == service_id,
@@ -258,11 +253,11 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         filters += (self.model.method == method,)
         if protocol:
             filters += (self.model.protocol == protocol,)
-        averages = await self.model.averages(
-            self.session,
-            columns=self.model.get_average_allowed_columns(),
-            clause_filter=filters,
-        )
+        columns = self.model.get_average_allowed_columns()
+        statement = select(
+            *(func.avg(column).label(column.key) for column in columns)
+        ).where(*filters)
+        averages = (await self.session.execute(statement)).mappings().one()
         return MethodResultsAverages(**averages)
 
     async def get_averages_for_method_results(

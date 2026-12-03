@@ -4,7 +4,7 @@ from typing import TypedDict
 from sqlalchemy import Column, Float
 from sqlalchemy.orm import Mapped
 
-from infrastructure.postgres.orm.mixin_model import MixinModel
+from infrastructure.postgres.base import Base
 
 
 class ResponseTimesModelDict(TypedDict):
@@ -31,7 +31,7 @@ class ResponseTimesModelAverages:
     average_response_time: float | None = 0.0
 
 
-class ResponseTimesModel(MixinModel):
+class ResponseTimesModel(Base):
     __abstract__ = True
 
     max_response_time: Mapped[float] = Column(

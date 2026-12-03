@@ -15,7 +15,7 @@ from infrastructure.postgres.models.base.number_of_users import (
     NumberOfUsersModelDict,
     get_default_number_of_users_model_dict,
 )
-from infrastructure.postgres.orm.mixin_model import MixinModel
+from infrastructure.postgres.base import Base
 
 
 class CompareSettingsWeightsDict(
@@ -62,7 +62,7 @@ def get_default_compare_settings_highlight_threshold_dict() -> (
     )
 
 
-class CompareSettingsModel(MixinModel):
+class CompareSettingsModel(Base):
     __tablename__ = "compare_settings"
 
     weights: Mapped[CompareSettingsWeightsDict] = Column(

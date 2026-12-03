@@ -3,7 +3,7 @@ from typing import TypedDict
 from sqlalchemy import JSON, Column, ForeignKey, Integer
 from sqlalchemy.orm import Mapped
 
-from infrastructure.postgres.orm.mixin_model import MixinModel
+from infrastructure.postgres.base import Base
 
 
 class RatioResultDict(TypedDict):
@@ -12,7 +12,7 @@ class RatioResultDict(TypedDict):
     tasks: list['RatioResultDict']
 
 
-class RatioResultsModel(MixinModel):
+class RatioResultsModel(Base):
     __tablename__ = "ratio_results"
 
     ratio_total: Mapped[list[RatioResultDict]] = Column(JSON, nullable=False)

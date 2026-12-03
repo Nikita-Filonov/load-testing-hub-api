@@ -4,7 +4,7 @@ from typing import TypedDict
 from sqlalchemy import Column, Integer
 from sqlalchemy.orm import Mapped
 
-from infrastructure.postgres.orm.mixin_model import MixinModel
+from infrastructure.postgres.base import Base
 
 
 class NumberOfUsersModelDict(TypedDict):
@@ -20,7 +20,7 @@ class NumberOfUsersModelAverages:
     number_of_users: float | None = 0.0
 
 
-class NumberOfUsersModel(MixinModel):
+class NumberOfUsersModel(Base):
     __abstract__ = True
 
     number_of_users: Mapped[int] = Column(

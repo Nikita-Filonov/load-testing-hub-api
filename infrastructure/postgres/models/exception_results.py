@@ -1,10 +1,10 @@
 from sqlalchemy import Column, ForeignKey, Integer, Text
 from sqlalchemy.orm import Mapped
 
-from infrastructure.postgres.orm.mixin_model import MixinModel
+from infrastructure.postgres.base import Base
 
 
-class ExceptionResultsModel(MixinModel):
+class ExceptionResultsModel(Base):
     __tablename__ = "exception_results"
 
     id: Mapped[int] = Column(Integer, nullable=False, primary_key=True, autoincrement=True)

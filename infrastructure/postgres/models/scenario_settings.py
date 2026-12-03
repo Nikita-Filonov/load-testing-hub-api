@@ -13,7 +13,7 @@ from infrastructure.postgres.models.base.number_of_users import (
     NumberOfUsersModelDict,
     get_default_number_of_users_model_dict,
 )
-from infrastructure.postgres.orm.mixin_model import MixinModel
+from infrastructure.postgres.base import Base
 from tools.protocols import ProtocolType
 
 
@@ -41,7 +41,7 @@ def get_default_scenario_method_settings_dict() -> ScenarioMethodSettingsDict:
     )
 
 
-class ScenarioSettingsModel(MixinModel):
+class ScenarioSettingsModel(Base):
     __tablename__ = "scenario_settings"
 
     result_settings: Mapped[ScenarioResultSettingsDict] = Column(
