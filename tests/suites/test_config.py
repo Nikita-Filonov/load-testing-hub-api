@@ -44,3 +44,7 @@ def test_postgres_url_round_trips_credentials_with_reserved_characters() -> None
     url = make_url(config.postgres_url)
     assert url.username == "hub@ci"
     assert url.password == "safe:test/only#2026%"
+
+
+def test_postgres_url_accepts_missing_password() -> None:
+    assert DatabaseClientConfig().connection_url.password == ""

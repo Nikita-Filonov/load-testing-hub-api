@@ -11,7 +11,7 @@ class DatabaseClientConfig(BaseModel):
     driver: str = Field(default="postgresql+asyncpg")
     database: str = Field(default="")
     username: str = Field(default="")
-    password: SecretStr = Field(default="")
+    password: SecretStr = Field(default="", validate_default=True)
 
     @property
     def connection_url(self) -> URL:
