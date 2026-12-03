@@ -261,3 +261,5 @@ async def test_ratios_round_trip_nested_tasks_and_generated_ids(
         )
         assert UUID(row["id"]).version == UUID(nested["id"]).version == 4
         assert nested["tasks"] == []
+
+    assert response_json(await api_client.get(path)) == result
