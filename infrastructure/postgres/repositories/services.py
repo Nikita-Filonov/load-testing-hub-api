@@ -48,7 +48,7 @@ class ServicesRepository(BasePostgresRepository[ServicesModel]):
             .values(**data)
         )
         await self.session.execute(statement)
-        return await self.get_by_id(service_id)
+        return await self.get_by_id(service_id=service_id)
 
     async def delete(self, service_id: int) -> None:
         statement = (

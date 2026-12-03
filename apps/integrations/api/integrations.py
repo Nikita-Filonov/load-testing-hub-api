@@ -39,7 +39,7 @@ async def get_integrations_view(
     query: Annotated[GetIntegrationsQuery, Depends(GetIntegrationsQuery.as_query)],
     service: IntegrationServiceDependency,
 ):
-    return await get_integrations(query, service)
+    return await get_integrations(query=query, service=service)
 
 
 @integrations_router.get("/short", response_model=GetShortIntegrationsResponse)
@@ -47,7 +47,7 @@ async def get_short_integrations_view(
     query: Annotated[GetIntegrationsQuery, Depends(GetIntegrationsQuery.as_query)],
     service: IntegrationServiceDependency,
 ):
-    return await get_short_integrations(query, service)
+    return await get_short_integrations(query=query, service=service)
 
 
 @integrations_router.get("/{integration_id}", response_model=GetIntegrationResponse)
@@ -55,7 +55,7 @@ async def get_integration_view(
     integration_id: int,
     service: IntegrationServiceDependency,
 ):
-    return await get_integration(integration_id, service)
+    return await get_integration(integration_id=integration_id, service=service)
 
 
 @integrations_router.post("", response_model=GetIntegrationResponse)
@@ -63,7 +63,7 @@ async def create_integration_view(
     request: CreateIntegrationRequest,
     service: IntegrationServiceDependency,
 ):
-    return await create_integration(request, service)
+    return await create_integration(request=request, service=service)
 
 
 @integrations_router.patch("/{integration_id}", response_model=GetIntegrationResponse)
@@ -72,7 +72,9 @@ async def update_integration_view(
     request: UpdateIntegrationRequest,
     service: IntegrationServiceDependency,
 ):
-    return await update_integration(integration_id, request, service)
+    return await update_integration(
+        integration_id=integration_id, request=request, service=service
+    )
 
 
 @integrations_router.delete("/{integration_id}")
@@ -80,7 +82,7 @@ async def delete_integration_view(
     integration_id: int,
     service: IntegrationServiceDependency,
 ):
-    return await delete_integration(integration_id, service)
+    return await delete_integration(integration_id=integration_id, service=service)
 
 
 @integrations_router.post(
@@ -90,4 +92,4 @@ async def build_integration_url_view(
     request: BuildIntegrationURLRequest,
     service: IntegrationURLServiceDependency,
 ):
-    return await build_integration_url(request, service)
+    return await build_integration_url(request=request, service=service)

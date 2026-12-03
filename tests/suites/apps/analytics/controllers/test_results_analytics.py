@@ -39,7 +39,7 @@ async def test_result_analytics_preserve_order_and_metric_values(
     )
 
     response = await controller(
-        query, RunAnalyticsService(load_test_results_repository)
+        query, RunAnalyticsService(results=load_test_results_repository)
     )
 
     load_test_results_repository.filter.assert_awaited_once_with(**query.model_dump())
@@ -62,7 +62,7 @@ async def test_average_analytics_uses_repository_average_for_requested_period(
     )
 
     response = await get_average_analytics(
-        query, RunAnalyticsService(load_test_results_repository)
+        query=query, service=RunAnalyticsService(results=load_test_results_repository)
     )
 
     load_test_results_repository.get_averages.assert_awaited_once_with(

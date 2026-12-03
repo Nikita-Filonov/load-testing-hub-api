@@ -28,7 +28,7 @@ async def get_service_view(
     service_id: int,
     service: LoadTestServiceCatalogDependency,
 ):
-    return await get_service(service_id, service)
+    return await get_service(service_id=service_id, service=service)
 
 
 @services_router.get("/details/{service_id}", response_model=GetServiceDetailsResponse)
@@ -36,14 +36,14 @@ async def get_service_details_view(
     service_id: int,
     service: LoadTestServiceCatalogDependency,
 ):
-    return await get_service_details(service_id, service)
+    return await get_service_details(service_id=service_id, service=service)
 
 
 @services_router.get("", response_model=GetServicesResponse)
 async def get_services_view(
     service: LoadTestServiceCatalogDependency,
 ):
-    return await get_services(service)
+    return await get_services(service=service)
 
 
 @services_router.post("", response_model=GetServiceDetailsResponse)
@@ -51,7 +51,7 @@ async def create_service_view(
     request: CreateServiceRequest,
     service: LoadTestServiceCatalogDependency,
 ):
-    return await create_service(request, service)
+    return await create_service(request=request, service=service)
 
 
 @services_router.patch("/{service_id}", response_model=GetServiceDetailsResponse)
@@ -60,7 +60,7 @@ async def update_service_view(
     request: UpdateServiceRequest,
     service: LoadTestServiceCatalogDependency,
 ):
-    return await update_service(service_id, request, service)
+    return await update_service(service_id=service_id, request=request, service=service)
 
 
 @services_router.delete("/{service_id}")
@@ -68,4 +68,4 @@ async def delete_service_view(
     service_id: int,
     service: LoadTestServiceCatalogDependency,
 ):
-    return await delete_service(service_id, service)
+    return await delete_service(service_id=service_id, service=service)

@@ -9,7 +9,7 @@ from services.results.ratios import RatioResultsService
 async def get_ratio_result(
     load_test_result_id: int, service: RatioResultsService
 ) -> GetRatioResultResponse:
-    results = await service.get(load_test_result_id)
+    results = await service.get(load_test_result_id=load_test_result_id)
     if results is None:
         return GetRatioResultResponse()
 
@@ -22,4 +22,4 @@ async def get_ratio_result(
 async def create_ratio_result(
     request: CreateRatioResultRequest, service: RatioResultsService
 ):
-    await service.create(request.model_dump(mode="json"))
+    await service.create(fields=request.model_dump(mode="json"))

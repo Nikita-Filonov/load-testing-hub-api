@@ -59,7 +59,7 @@ async def test_average_analytics_maps_sql_values_for_the_requested_scope(
     )
 
     response = await get_average_analytics(
-        query, RunAnalyticsService(load_test_results_repository)
+        query=query, service=RunAnalyticsService(results=load_test_results_repository)
     )
 
     load_test_results_repository.get_averages.assert_awaited_once_with(

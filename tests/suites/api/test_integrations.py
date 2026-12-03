@@ -26,14 +26,17 @@ async def add_integration(
 async def test_integrations_crud_preserves_scope_order_and_short_representation(
     api_client: AsyncClient, workload: Workload
 ) -> None:
-    earlier = await add_integration(api_client, workload.service_id)
+    earlier = await add_integration(client=api_client, service_id=workload.service_id)
     later = await add_integration(
-        api_client, workload.service_id, name="Second dashboard", orderIndex=20
+        client=api_client,
+        service_id=workload.service_id,
+        name="Second dashboard",
+        orderIndex=20,
     )
     other = await create_service(
-        api_client, name="Unrelated", url="https://other.example.test"
+        client=api_client, name="Unrelated", url="https://other.example.test"
     )
-    await add_integration(api_client, other["id"])
+    await add_integration(client=api_client, service_id=other["id"])
 
     params = {"serviceId": workload.service_id}
     assert response_json(await api_client.get("integrations", params=params)) == {
@@ -84,7 +87,10 @@ async def test_build_integration_url_uses_run_times_and_configured_host(
     }
     template, expected = templates[system_type]
     integration = await add_integration(
-        api_client, workload.service_id, systemType=system_type, urlTemplate=template
+        client=api_client,
+        service_id=workload.service_id,
+        systemType=system_type,
+        urlTemplate=template,
     )
     response = await api_client.post(
         "integrations/build-integration-url",

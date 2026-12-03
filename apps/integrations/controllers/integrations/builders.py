@@ -12,6 +12,8 @@ async def build_integration_url(
     service: IntegrationURLService,
 ) -> BuildIntegrationURLResponse:
     url = await service.build(
-        request.integration_id, request.load_test_result_id, request.system_type
+        integration_id=request.integration_id,
+        load_test_result_id=request.load_test_result_id,
+        system_type=request.system_type,
     )
     return BuildIntegrationURLResponse(integration_url=HttpUrl(url))

@@ -43,7 +43,7 @@ async def test_compare_settings_patches_one_section_at_a_time(
     invalid = await api_client.patch(
         path, json={"weights": {**weights, "averageResponseTime": 0.5}}
     )
-    errors = response_json(invalid, 422)["detail"]
+    errors = response_json(response=invalid, status=422)["detail"]
     assert errors[0]["loc"] == ["body", "weights"]
     assert response_json(await api_client.get(path)) == {"settings": expected}
 
@@ -52,7 +52,11 @@ async def test_comparison_with_multiple_runs_accepts_repeated_query_parameters(
     api_client: AsyncClient, workload: Workload
 ) -> None:
     reference = await create_run(
-        api_client, workload.service_id, workload.scenario_id, rps=100, version="third"
+        client=api_client,
+        service_id=workload.service_id,
+        scenario_id=workload.scenario_id,
+        rps=100,
+        version="third",
     )
     path = "compares/compare-result-with-results"
     response = await api_client.get(
@@ -278,7 +282,7 @@ async def test_scenario_comparisons_use_the_same_target_settings(
 @pytest.fixture
 async def histories(api_client: AsyncClient, workload: Workload) -> Workload:
     await write_history(
-        api_client,
+        client=api_client,
         result_id=workload.previous_id,
         method_id=workload.previous_method,
         started_at=START,
@@ -286,7 +290,7 @@ async def histories(api_client: AsyncClient, workload: Workload) -> Workload:
         length=2,
     )
     await write_history(
-        api_client,
+        client=api_client,
         result_id=workload.current_id,
         method_id=workload.current_method,
         started_at=workload.current_started_at,

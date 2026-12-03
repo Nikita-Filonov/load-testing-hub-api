@@ -13,13 +13,13 @@ from services.analytics.results import RunAnalyticsService
 def get_run_analytics_service(
     results: LoadTestResultsRepositoryDependency,
 ) -> RunAnalyticsService:
-    return RunAnalyticsService(results)
+    return RunAnalyticsService(results=results)
 
 
 def get_method_analytics_service(
     results: MethodResultsRepositoryDependency,
 ) -> MethodAnalyticsService:
-    return MethodAnalyticsService(results)
+    return MethodAnalyticsService(results=results)
 
 
 RunAnalyticsServiceDependency = Annotated[

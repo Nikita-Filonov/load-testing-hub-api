@@ -30,7 +30,7 @@ async def get_methods_number_of_requests_analytics_view(
     ],
     service: MethodAnalyticsServiceDependency,
 ):
-    return await get_methods_number_of_requests_analytics(query, service)
+    return await get_methods_number_of_requests_analytics(query=query, service=service)
 
 
 @methods_analytics_router.get(
@@ -42,7 +42,7 @@ async def get_methods_requests_per_second_analytics_view(
     ],
     service: MethodAnalyticsServiceDependency,
 ):
-    return await get_methods_requests_per_second_analytics(query, service)
+    return await get_methods_requests_per_second_analytics(query=query, service=service)
 
 
 @methods_analytics_router.get(
@@ -54,4 +54,4 @@ async def get_methods_response_times_analytics_view(
     ],
     service: MethodAnalyticsServiceDependency,
 ):
-    return await get_methods_response_times_analytics(query, service)
+    return await get_methods_response_times_analytics(query=query, service=service)

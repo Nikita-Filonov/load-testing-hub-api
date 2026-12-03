@@ -40,7 +40,7 @@ async def test_batch_averages_use_one_query_and_keep_each_method_protocol_and_pe
     )
 
     results = await repository.get_averages_for_method_results(
-        [http, grpc, duplicate, missing],
+        results=[http, grpc, duplicate, missing],
         service_id=7,
         scenario_id=12,
         start_datetime=START,
@@ -71,5 +71,7 @@ async def test_batch_averages_skip_database_for_empty_method_list() -> None:
     session = AsyncMock(spec=AsyncSession)
     repository = MethodResultsRepository(session=session)
 
-    assert await repository.get_averages_for_method_results([], service_id=7) == {}
+    assert (
+        await repository.get_averages_for_method_results(results=[], service_id=7) == {}
+    )
     session.execute.assert_not_awaited()

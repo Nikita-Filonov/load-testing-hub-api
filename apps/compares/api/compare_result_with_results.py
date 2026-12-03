@@ -27,4 +27,4 @@ async def get_compare_result_with_results_view(
     ],
     service: RunComparisonServiceDependency,
 ):
-    return await get_compare_result_with_results(query, service=service)
+    return await get_compare_result_with_results(query=query, service=service)

@@ -28,7 +28,7 @@ async def get_method_results_view(
     query: Annotated[GetMethodResultsQuery, Depends(GetMethodResultsQuery.as_query)],
     service: MethodResultsServiceDependency,
 ):
-    return await get_method_results(query, service=service)
+    return await get_method_results(query=query, service=service)
 
 
 @method_results_router.get(
@@ -51,4 +51,4 @@ async def create_method_results_view(
     request: CreateMethodResultsRequest,
     service: MethodResultsServiceDependency,
 ):
-    return await create_method_results(request, service=service)
+    return await create_method_results(request=request, service=service)

@@ -248,7 +248,10 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         start_datetime: datetime | None = None,
     ) -> MethodResultsAverages:
         filters = self._averages_scope(
-            service_id, scenario_id, start_datetime, end_datetime
+            service_id=service_id,
+            scenario_id=scenario_id,
+            start_datetime=start_datetime,
+            end_datetime=end_datetime,
         )
         filters += (self.model.method == method,)
         if protocol:
@@ -286,7 +289,10 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
             )
             .where(
                 *self._averages_scope(
-                    service_id, scenario_id, start_datetime, end_datetime
+                    service_id=service_id,
+                    scenario_id=scenario_id,
+                    start_datetime=start_datetime,
+                    end_datetime=end_datetime,
                 ),
                 tuple_(method, protocol).in_(method_keys),
             )

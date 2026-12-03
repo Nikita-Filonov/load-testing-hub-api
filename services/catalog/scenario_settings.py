@@ -9,7 +9,7 @@ class ScenarioSettingsService:
         self._settings = settings
 
     async def get(self, scenario_id: int) -> ScenarioSettingsModel:
-        return await self._settings.get_or_create(scenario_id)
+        return await self._settings.get_or_create(scenario_id=scenario_id)
 
     async def update(self, scenario_id: int, fields: dict) -> ScenarioSettingsModel:
-        return await self._settings.update(scenario_id, fields)
+        return await self._settings.update(scenario_id=scenario_id, data=fields)

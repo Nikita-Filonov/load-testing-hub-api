@@ -20,7 +20,9 @@ async def get_ratio_result_view(
     load_test_result_id: int,
     service: RatioResultsServiceDependency,
 ):
-    return await get_ratio_result(load_test_result_id, service=service)
+    return await get_ratio_result(
+        load_test_result_id=load_test_result_id, service=service
+    )
 
 
 @ratio_results_router.post("")
@@ -28,4 +30,4 @@ async def create_ratio_result_view(
     request: CreateRatioResultRequest,
     service: RatioResultsServiceDependency,
 ):
-    return await create_ratio_result(request, service=service)
+    return await create_ratio_result(request=request, service=service)

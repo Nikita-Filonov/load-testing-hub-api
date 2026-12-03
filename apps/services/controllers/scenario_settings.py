@@ -9,7 +9,7 @@ from services.catalog.scenario_settings import ScenarioSettingsService
 async def get_scenario_settings(
     scenario_id: int, service: ScenarioSettingsService
 ) -> GetScenarioSettingsResponse:
-    settings = await service.get(scenario_id)
+    settings = await service.get(scenario_id=scenario_id)
     return GetScenarioSettingsResponse(
         settings=ScenarioSettings.model_validate(settings)
     )
@@ -20,7 +20,9 @@ async def update_scenario_settings(
     request: UpdateScenarioSettingsRequest,
     service: ScenarioSettingsService,
 ) -> GetScenarioSettingsResponse:
-    settings = await service.update(scenario_id, request.model_dump(exclude_unset=True))
+    settings = await service.update(
+        scenario_id=scenario_id, fields=request.model_dump(exclude_unset=True)
+    )
     return GetScenarioSettingsResponse(
         settings=ScenarioSettings.model_validate(settings)
     )

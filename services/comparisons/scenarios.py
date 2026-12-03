@@ -40,7 +40,7 @@ def _compare_method_with_scenario(
     )
 
     return MethodResultCompare.build(
-        BuildMethodResultCompare(
+        params=BuildMethodResultCompare(
             method=method_result.method,
             context=CompareSettingsContext.COMPARE_RESULT_WITH_SCENARIO,
             settings=compare_settings,
@@ -54,6 +54,7 @@ def _compare_method_with_scenario(
 class ScenarioComparisonService:
     def __init__(
         self,
+        *,
         load_test_results: LoadTestResultsRepository,
         method_results: MethodResultsRepository,
         compare_settings: CompareSettingsRepository,
@@ -65,16 +66,20 @@ class ScenarioComparisonService:
         self._scenario_settings = scenario_settings
 
     async def run(self, load_test_result_id: int) -> RunComparisonScenario:
-        load_test_result = await self._load_test_results.get_by_id(load_test_result_id)
+        load_test_result = await self._load_test_results.get_by_id(
+            load_test_result_id=load_test_result_id
+        )
         method_results = await self._method_results.filter_by_load_test_result_id(
-            load_test_result_id
+            load_test_result_id=load_test_result_id
         )
 
         compare_settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(load_test_result.service_id)
+            await self._compare_settings.get_or_create(
+                service_id=load_test_result.service_id
+            )
         )
         scenario_settings = await self._scenario_settings.get_or_create(
-            load_test_result.scenario_id
+            scenario_id=load_test_result.scenario_id
         )
 
         return RunComparisonScenario(
@@ -88,7 +93,7 @@ class ScenarioComparisonService:
                 for method_result in method_results
             ],
             load_test_result_compare=LoadTestResultCompare.build(
-                BuildBaseCompareParams(
+                params=BuildBaseCompareParams(
                     context=CompareSettingsContext.COMPARE_RESULT_WITH_SCENARIO,
                     settings=compare_settings,
                     actual_instance=load_test_result,
@@ -114,12 +119,14 @@ class ScenarioComparisonService:
         )
 
         compare_settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(service_id)
+            await self._compare_settings.get_or_create(service_id=service_id)
         )
-        scenario_settings = await self._scenario_settings.get_or_create(scenario_id)
+        scenario_settings = await self._scenario_settings.get_or_create(
+            scenario_id=scenario_id
+        )
 
         return LoadTestResultCompare.build(
-            BuildBaseCompareParams(
+            params=BuildBaseCompareParams(
                 context=CompareSettingsContext.COMPARE_AVERAGES_WITH_SCENARIO,
                 settings=compare_settings,
                 actual_instance=load_test_result_averages,
@@ -148,15 +155,17 @@ class ScenarioComparisonService:
         )
 
         compare_settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(service_id)
+            await self._compare_settings.get_or_create(service_id=service_id)
         )
-        scenario_settings = await self._scenario_settings.get_or_create(scenario_id)
+        scenario_settings = await self._scenario_settings.get_or_create(
+            scenario_id=scenario_id
+        )
         method_settings = scenario_settings.get_method_settings_or_default(
             method=method, protocol=protocol
         )
 
         return MethodResultCompare.build(
-            BuildMethodResultCompare(
+            params=BuildMethodResultCompare(
                 method=method,
                 context=CompareSettingsContext.COMPARE_METHOD_WITH_SCENARIO,
                 settings=compare_settings,

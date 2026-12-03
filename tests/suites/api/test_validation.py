@@ -39,7 +39,9 @@ async def test_invalid_query_and_path_parameters_report_aliased_locations(
     location: list[str | int],
     error_type: str,
 ) -> None:
-    errors = response_json(await api_client.get(path, params=params), 422)["detail"]
+    errors = response_json(
+        response=await api_client.get(path, params=params), status=422
+    )["detail"]
     assert (location, error_type) in [(item["loc"], item["type"]) for item in errors]
 
 
@@ -77,7 +79,9 @@ async def test_invalid_json_bodies_return_validation_errors(
     location: list[str | int],
     error_type: str,
 ) -> None:
-    errors = response_json(await api_client.post(path, json=payload), 422)["detail"]
+    errors = response_json(
+        response=await api_client.post(path, json=payload), status=422
+    )["detail"]
     assert (location, error_type) in [(item["loc"], item["type"]) for item in errors]
 
 

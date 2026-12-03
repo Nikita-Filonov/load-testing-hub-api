@@ -10,7 +10,7 @@ from services.analytics.scope import AnalyticsPeriod
 async def get_average_analytics(
     query: GetResultsAnalyticsQuery, service: RunAnalyticsService
 ) -> GetAverageAnalyticsResponse:
-    averages = await service.get_average(AnalyticsPeriod(**query.model_dump()))
+    averages = await service.get_average(period=AnalyticsPeriod(**query.model_dump()))
 
     return GetAverageAnalyticsResponse(
         analytics=AverageAnalytics(

@@ -31,7 +31,7 @@ def get_load_test_result_summary_compare(
     return LoadTestResultSummaryCompare(
         previous_id=getattr(previous_result, "id", None),
         compare_with_average=LoadTestResultCompareSimple.build(
-            BuildBaseCompareParams(
+            params=BuildBaseCompareParams(
                 context=CompareSettingsContext.COMPARE_WITH_AVERAGE,
                 settings=settings,
                 actual_instance=result,
@@ -39,7 +39,7 @@ def get_load_test_result_summary_compare(
             ),
         ),
         compare_with_previous=LoadTestResultCompareSimple.build(
-            BuildBaseCompareParams(
+            params=BuildBaseCompareParams(
                 context=CompareSettingsContext.COMPARE_WITH_PREVIOUS,
                 settings=settings,
                 actual_instance=result,
@@ -59,7 +59,7 @@ def get_method_result_summary_compare(
 
     return MethodResultSummaryCompare(
         compare_with_average=MethodResultCompareSimple.build(
-            BuildMethodResultCompare(
+            params=BuildMethodResultCompare(
                 method=result.method,
                 context=CompareSettingsContext.COMPARE_WITH_AVERAGE,
                 settings=settings,
@@ -69,7 +69,7 @@ def get_method_result_summary_compare(
             ),
         ),
         compare_with_previous=MethodResultCompareSimple.build(
-            BuildMethodResultCompare(
+            params=BuildMethodResultCompare(
                 method=result.method,
                 context=CompareSettingsContext.COMPARE_WITH_PREVIOUS,
                 settings=settings,

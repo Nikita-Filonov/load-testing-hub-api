@@ -9,11 +9,11 @@ async def get_compare_method_with_scenario(
     query: GetCompareMethodWithScenarioQuery, service: ScenarioComparisonService
 ) -> GetCompareMethodWithScenarioResponse:
     compare = await service.method(
-        query.method,
-        query.protocol,
-        query.service_id,
-        query.scenario_id,
-        query.start_datetime,
-        query.end_datetime,
+        method=query.method,
+        protocol=query.protocol,
+        service_id=query.service_id,
+        scenario_id=query.scenario_id,
+        start_datetime=query.start_datetime,
+        end_datetime=query.end_datetime,
     )
     return GetCompareMethodWithScenarioResponse(compare=compare)

@@ -23,7 +23,7 @@ async def get_scenario_settings_view(
     scenario_id: int,
     service: ScenarioSettingsServiceDependency,
 ):
-    return await get_scenario_settings(scenario_id, service)
+    return await get_scenario_settings(scenario_id=scenario_id, service=service)
 
 
 @scenario_settings_router.patch(
@@ -34,4 +34,6 @@ async def update_scenario_settings_view(
     request: UpdateScenarioSettingsRequest,
     service: ScenarioSettingsServiceDependency,
 ):
-    return await update_scenario_settings(scenario_id, request, service)
+    return await update_scenario_settings(
+        scenario_id=scenario_id, request=request, service=service
+    )

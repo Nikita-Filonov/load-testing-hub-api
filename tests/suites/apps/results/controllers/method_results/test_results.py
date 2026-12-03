@@ -25,10 +25,12 @@ async def test_method_results_are_scoped_to_load_test_result(
     ]
 
     response = await get_method_results(
-        GetMethodResultsQuery(loadTestResultId=11), method_results_service
+        query=GetMethodResultsQuery(loadTestResultId=11), service=method_results_service
     )
 
-    method_results_repository.filter_by_load_test_result_id.assert_awaited_once_with(11)
+    method_results_repository.filter_by_load_test_result_id.assert_awaited_once_with(
+        load_test_result_id=11
+    )
     assert [
         (result.id, result.method, result.number_of_requests)
         for result in response.results
@@ -56,14 +58,18 @@ async def test_creating_method_results_attaches_parent_id_and_returns_created_ro
         ],
     )
 
-    response = await create_method_results(request, method_results_service)
+    response = await create_method_results(
+        request=request, service=method_results_service
+    )
 
     method_results_repository.create_multiple.assert_awaited_once()
-    created = method_results_repository.create_multiple.await_args.args[0]
+    created = method_results_repository.create_multiple.await_args.kwargs["data"]
     assert len(created) == 1
     assert created[0]["load_test_result_id"] == 11
     assert created[0]["method"] == "GET /api/tests"
-    method_results_repository.filter_by_load_test_result_id.assert_awaited_once_with(11)
+    method_results_repository.filter_by_load_test_result_id.assert_awaited_once_with(
+        load_test_result_id=11
+    )
     assert [(result.id, result.method) for result in response.results] == [
         (21, "GET /api/tests")
     ]
@@ -84,9 +90,9 @@ async def test_method_result_details_compare_average_and_previous(
     )
 
     response = await get_method_result_details(
-        21,
-        GetMethodResultDetailsQuery(scenarioId=12),
-        method_results_service,
+        method_result_id=21,
+        query=GetMethodResultDetailsQuery(scenarioId=12),
+        service=method_results_service,
     )
 
     method_results_repository.get_previous.assert_awaited_once_with(

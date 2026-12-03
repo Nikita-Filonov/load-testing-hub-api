@@ -7,7 +7,9 @@ class RatioResultsService:
         self._results = results
 
     async def get(self, load_test_result_id: int) -> RatioResultsModel | None:
-        return await self._results.get_by_load_test_result_id(load_test_result_id)
+        return await self._results.get_by_load_test_result_id(
+            load_test_result_id=load_test_result_id
+        )
 
     async def create(self, fields: dict) -> None:
-        await self._results.create(fields)
+        await self._results.create(data=fields)

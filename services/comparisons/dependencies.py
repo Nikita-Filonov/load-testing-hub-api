@@ -21,7 +21,9 @@ def get_run_comparison_service(
     methods: MethodResultsRepositoryDependency,
     settings: CompareSettingsRepositoryDependency,
 ) -> RunComparisonService:
-    return RunComparisonService(runs, methods, settings)
+    return RunComparisonService(
+        load_test_results=runs, method_results=methods, compare_settings=settings
+    )
 
 
 def get_scenario_comparison_service(
@@ -30,7 +32,12 @@ def get_scenario_comparison_service(
     settings: CompareSettingsRepositoryDependency,
     scenarios: ScenarioSettingsRepositoryDependency,
 ) -> ScenarioComparisonService:
-    return ScenarioComparisonService(runs, methods, settings, scenarios)
+    return ScenarioComparisonService(
+        load_test_results=runs,
+        method_results=methods,
+        compare_settings=settings,
+        scenario_settings=scenarios,
+    )
 
 
 def get_comparison_history_service(
@@ -39,13 +46,18 @@ def get_comparison_history_service(
     methods: MethodResultsRepositoryDependency,
     method_history: MethodResultsHistoryRepositoryDependency,
 ) -> ComparisonHistoryService:
-    return ComparisonHistoryService(runs, run_history, methods, method_history)
+    return ComparisonHistoryService(
+        runs=runs,
+        run_history=run_history,
+        methods=methods,
+        method_history=method_history,
+    )
 
 
 def get_comparison_settings_service(
     settings: CompareSettingsRepositoryDependency,
 ) -> ComparisonSettingsService:
-    return ComparisonSettingsService(settings)
+    return ComparisonSettingsService(settings=settings)
 
 
 RunComparisonServiceDependency = Annotated[

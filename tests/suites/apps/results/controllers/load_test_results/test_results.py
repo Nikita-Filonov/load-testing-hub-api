@@ -49,7 +49,7 @@ async def test_result_list_trims_extra_page_item_and_compares_to_previous(
     load_test_results_repository.get_averages.return_value = record_factory()
     query = _list_query(offset=2)
 
-    response = await get_load_test_results(query, run_results_service)
+    response = await get_load_test_results(query=query, service=run_results_service)
 
     load_test_results_repository.filter_with_pagination.assert_awaited_once_with(
         **query.model_dump()
@@ -72,7 +72,9 @@ async def test_result_list_accepts_empty_page(
     load_test_results_repository.filter_with_pagination.return_value = ([], 0)
     load_test_results_repository.get_averages.return_value = record_factory()
 
-    response = await get_load_test_results(_list_query(), run_results_service)
+    response = await get_load_test_results(
+        query=_list_query(), service=run_results_service
+    )
 
     assert response.items == []
     assert response.total == 0
@@ -92,9 +94,9 @@ async def test_result_details_include_average_and_previous_comparison(
     )
 
     response = await get_load_test_result_details(
-        11,
-        GetLoadTestResultDetailsQuery(scenarioId=12),
-        run_results_service,
+        load_test_result_id=11,
+        query=GetLoadTestResultDetailsQuery(scenarioId=12),
+        service=run_results_service,
     )
 
     load_test_results_repository.get_previous.assert_awaited_once_with(
@@ -131,18 +133,22 @@ async def test_result_create_update_and_delete_use_expected_repository_calls(
         loadTestsCIPipelineUrl=None,
     )
 
-    created = await create_load_test_result(request, run_results_service)
-    updated = await update_load_test_result(
-        11,
-        UpdateLoadTestResultQuery(scenarioId=12),
-        UpdateLoadTestResultRequest(comment="Reviewed"),
-        run_results_service,
+    created = await create_load_test_result(
+        request=request, service=run_results_service
     )
-    await delete_load_test_result(11, run_results_service)
+    updated = await update_load_test_result(
+        load_test_result_id=11,
+        query=UpdateLoadTestResultQuery(scenarioId=12),
+        request=UpdateLoadTestResultRequest(comment="Reviewed"),
+        service=run_results_service,
+    )
+    await delete_load_test_result(load_test_result_id=11, service=run_results_service)
 
-    load_test_results_repository.create.assert_awaited_once_with(request.model_dump())
+    load_test_results_repository.create.assert_awaited_once_with(
+        data=request.model_dump()
+    )
     load_test_results_repository.update.assert_awaited_once_with(
-        11, {"comment": "Reviewed"}
+        load_test_result_id=11, data={"comment": "Reviewed"}
     )
     method_results_repository.delete.assert_awaited_once_with(load_test_result_id=11)
     load_test_results_repository.delete.assert_awaited_once_with(load_test_result_id=11)

@@ -55,13 +55,17 @@ def migrated_postgres() -> Iterator[URL]:
     alembic.set_main_option("script_location", str(ROOT / "migrations"))
     alembic.set_main_option("path_separator", "os")
 
-    asyncio.run(execute_database_ddl(admin_url, f'CREATE DATABASE "{database}"'))
+    asyncio.run(
+        execute_database_ddl(url=admin_url, statement=f'CREATE DATABASE "{database}"')
+    )
     try:
         with patch("config.get_settings", return_value=settings):
             command.upgrade(alembic, "head")
         yield test_url
     finally:
-        asyncio.run(execute_database_ddl(admin_url, f'DROP DATABASE "{database}"'))
+        asyncio.run(
+            execute_database_ddl(url=admin_url, statement=f'DROP DATABASE "{database}"')
+        )
 
 
 @pytest.fixture

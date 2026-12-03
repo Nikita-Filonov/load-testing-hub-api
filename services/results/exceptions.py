@@ -13,12 +13,14 @@ class ExceptionResultsService:
     async def list_for_run(
         self, load_test_result_id: int
     ) -> Sequence[ExceptionResultsModel]:
-        return await self._results.filter_by_load_test_result_id(load_test_result_id)
+        return await self._results.filter_by_load_test_result_id(
+            load_test_result_id=load_test_result_id
+        )
 
     async def get(self, result_id: int) -> ExceptionResultsModel | None:
-        return await self._results.get_by_id(result_id)
+        return await self._results.get_by_id(exception_result_id=result_id)
 
     async def create(self, load_test_result_id: int, rows: list[dict]) -> None:
         await self._results.create_multiple(
-            [{**row, "load_test_result_id": load_test_result_id} for row in rows]
+            data=[{**row, "load_test_result_id": load_test_result_id} for row in rows]
         )

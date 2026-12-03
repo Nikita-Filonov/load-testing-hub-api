@@ -25,13 +25,18 @@ async def test_integration_reads_return_full_and_short_views(
 ) -> None:
     query = GetIntegrationsQuery(serviceId=7)
 
-    single = await get_integration(4, IntegrationService(integrations_repository))
-    full = await get_integrations(query, IntegrationService(integrations_repository))
+    single = await get_integration(
+        integration_id=4,
+        service=IntegrationService(integrations=integrations_repository),
+    )
+    full = await get_integrations(
+        query=query, service=IntegrationService(integrations=integrations_repository)
+    )
     short = await get_short_integrations(
-        query, IntegrationService(integrations_repository)
+        query=query, service=IntegrationService(integrations=integrations_repository)
     )
 
-    integrations_repository.get_by_id.assert_awaited_once_with(4)
+    integrations_repository.get_by_id.assert_awaited_once_with(integration_id=4)
     assert integrations_repository.filter.await_count == 2
     assert all(
         call.kwargs == {"service_id": 7}
@@ -58,11 +63,12 @@ async def test_create_integration_serializes_aliases_and_enums(
     )
 
     response = await create_integration(
-        request, IntegrationService(integrations_repository)
+        request=request,
+        service=IntegrationService(integrations=integrations_repository),
     )
 
     integrations_repository.create.assert_awaited_once_with(
-        {
+        data={
             "name": "Dashboard",
             "service_id": 7,
             "system_type": "KIBANA",
@@ -78,18 +84,23 @@ async def test_update_integration_only_sends_requested_fields(
     integrations_repository: SimpleNamespace,
 ) -> None:
     response = await update_integration(
-        4,
-        UpdateIntegrationRequest(name="Renamed"),
-        IntegrationService(integrations_repository),
+        integration_id=4,
+        request=UpdateIntegrationRequest(name="Renamed"),
+        service=IntegrationService(integrations=integrations_repository),
     )
 
-    integrations_repository.update.assert_awaited_once_with(4, {"name": "Renamed"})
+    integrations_repository.update.assert_awaited_once_with(
+        integration_id=4, data={"name": "Renamed"}
+    )
     assert response.integration.id == 4
 
 
 async def test_delete_integration_uses_identifier(
     integrations_repository: SimpleNamespace,
 ) -> None:
-    await delete_integration(4, IntegrationService(integrations_repository))
+    await delete_integration(
+        integration_id=4,
+        service=IntegrationService(integrations=integrations_repository),
+    )
 
     integrations_repository.delete.assert_awaited_once_with(integration_id=4)

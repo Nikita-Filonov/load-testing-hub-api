@@ -37,7 +37,7 @@ async def get_compare_method_results_history_response_times_view(
     service: ComparisonHistoryServiceDependency,
 ):
     return await get_compare_method_results_history_response_times(
-        query, service=service
+        query=query, service=service
     )
 
 
@@ -53,7 +53,7 @@ async def get_compare_method_results_history_number_of_users_view(
     service: ComparisonHistoryServiceDependency,
 ):
     return await get_compare_method_results_history_number_of_users(
-        query, service=service
+        query=query, service=service
     )
 
 
@@ -69,7 +69,7 @@ async def get_compare_method_results_history_number_of_requests_view(
     service: ComparisonHistoryServiceDependency,
 ):
     return await get_compare_method_results_history_number_of_requests(
-        query, service=service
+        query=query, service=service
     )
 
 
@@ -85,5 +85,5 @@ async def get_compare_method_results_history_requests_per_second_view(
     service: ComparisonHistoryServiceDependency,
 ):
     return await get_compare_method_results_history_requests_per_second(
-        query, service=service
+        query=query, service=service
     )

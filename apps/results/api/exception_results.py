@@ -28,7 +28,7 @@ async def get_exception_results_view(
     ],
     service: ExceptionResultsServiceDependency,
 ):
-    return await get_exception_results(query, service=service)
+    return await get_exception_results(query=query, service=service)
 
 
 @exception_results_router.get(
@@ -38,7 +38,9 @@ async def get_exception_result_details_view(
     exception_result_id: int,
     service: ExceptionResultsServiceDependency,
 ):
-    return await get_exception_result_details(exception_result_id, service=service)
+    return await get_exception_result_details(
+        exception_result_id=exception_result_id, service=service
+    )
 
 
 @exception_results_router.post("")
@@ -46,4 +48,4 @@ async def create_exception_results_view(
     request: CreateExceptionResultsRequest,
     service: ExceptionResultsServiceDependency,
 ):
-    return await create_exception_results(request, service=service)
+    return await create_exception_results(request=request, service=service)

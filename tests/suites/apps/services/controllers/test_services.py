@@ -20,10 +20,10 @@ async def test_create_service_passes_validated_fields_to_repository(
         namespace="load-tests",
     )
 
-    response = await create_service(request, load_test_service_catalog)
+    response = await create_service(request=request, service=load_test_service_catalog)
 
     services_repository.create.assert_awaited_once_with(
-        {
+        data={
             "url": "https://service.example.com/",
             "name": "Example service",
             "cluster": "production",
@@ -39,10 +39,14 @@ async def test_update_service_sends_only_provided_fields(
     services_repository: SimpleNamespace,
 ) -> None:
     response = await update_service(
-        7, UpdateServiceRequest(name="New name"), load_test_service_catalog
+        service_id=7,
+        request=UpdateServiceRequest(name="New name"),
+        service=load_test_service_catalog,
     )
 
-    services_repository.update.assert_awaited_once_with(7, {"name": "New name"})
+    services_repository.update.assert_awaited_once_with(
+        service_id=7, data={"name": "New name"}
+    )
     assert response.details.id == 7
 
 
@@ -54,9 +58,9 @@ async def test_delete_service_clears_related_records(
     method_results_repository: SimpleNamespace,
     load_test_results_repository: SimpleNamespace,
 ) -> None:
-    await delete_service(7, load_test_service_catalog)
+    await delete_service(service_id=7, service=load_test_service_catalog)
 
-    services_repository.delete.assert_awaited_once_with(7)
+    services_repository.delete.assert_awaited_once_with(service_id=7)
     for repository in (
         scenarios_repository,
         integrations_repository,

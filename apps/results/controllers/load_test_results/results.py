@@ -9,7 +9,7 @@ from services.results.runs import RunResultsFilter, RunResultsService
 async def get_load_test_results(
     query: GetLoadTestResultsQuery, service: RunResultsService
 ) -> GetLoadTestResultsResponse:
-    results, total = await service.list(RunResultsFilter(**query.model_dump()))
+    results, total = await service.list(filters=RunResultsFilter(**query.model_dump()))
     items = []
     for result in results:
         item = LoadTestResult.model_validate(result.result)

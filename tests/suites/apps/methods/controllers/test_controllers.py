@@ -39,7 +39,7 @@ async def test_methods_list_combines_distinct_methods_with_averages(
     )
 
     response = await get_methods(
-        query, MethodAnalyticsService(method_results_repository)
+        query=query, service=MethodAnalyticsService(results=method_results_repository)
     )
 
     method_results_repository.filter_with_distinct_by_method.assert_awaited_once_with(
@@ -68,8 +68,8 @@ async def test_short_methods_return_distinct_identifiers(
     ]
 
     response = await get_short_methods(
-        GetShortMethodsQuery(serviceId=7, scenarioId=12),
-        MethodAnalyticsService(method_results_repository),
+        query=GetShortMethodsQuery(serviceId=7, scenarioId=12),
+        service=MethodAnalyticsService(results=method_results_repository),
     )
 
     method_results_repository.filter_with_distinct_by_method.assert_awaited_once_with(
@@ -99,7 +99,7 @@ async def test_method_details_include_average_and_percentile(
     )
 
     response = await get_method_details(
-        query, MethodAnalyticsService(method_results_repository)
+        query=query, service=MethodAnalyticsService(results=method_results_repository)
     )
 
     assert response.details.protocol == ProtocolType.HTTP

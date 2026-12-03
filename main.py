@@ -19,7 +19,7 @@ from infrastructure.postgres.database import create_postgres_database
 
 @asynccontextmanager
 async def app_lifespan(application: FastAPI) -> AsyncIterator[None]:
-    database = create_postgres_database(get_settings().postgres)
+    database = create_postgres_database(config=get_settings().postgres)
     application.state.postgres = database
     try:
         yield

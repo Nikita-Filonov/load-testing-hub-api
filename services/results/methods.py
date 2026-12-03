@@ -20,6 +20,7 @@ class MethodWithComparison:
 class MethodResultsService:
     def __init__(
         self,
+        *,
         results: MethodResultsRepository,
         compare_settings: CompareSettingsRepository,
     ):
@@ -29,20 +30,22 @@ class MethodResultsService:
     async def list_for_run(
         self, load_test_result_id: int
     ) -> Sequence[MethodResultsModel]:
-        return await self._results.filter_by_load_test_result_id(load_test_result_id)
+        return await self._results.filter_by_load_test_result_id(
+            load_test_result_id=load_test_result_id
+        )
 
     async def create(
         self, load_test_result_id: int, rows: list[dict]
     ) -> Sequence[MethodResultsModel]:
         await self._results.create_multiple(
-            [{**row, "load_test_result_id": load_test_result_id} for row in rows]
+            data=[{**row, "load_test_result_id": load_test_result_id} for row in rows]
         )
-        return await self.list_for_run(load_test_result_id)
+        return await self.list_for_run(load_test_result_id=load_test_result_id)
 
     async def get(
         self, result_id: int, scenario_id: int | None
     ) -> MethodWithComparison:
-        result = await self._results.get_by_id(result_id)
+        result = await self._results.get_by_id(method_result_id=result_id)
         scope = dict(
             method=result.method,
             protocol=result.protocol,
@@ -50,9 +53,14 @@ class MethodResultsService:
             scenario_id=scenario_id,
         )
         previous = await self._results.get_previous(method_result_id=result_id, **scope)
-        settings = CompareSettings.model_validate(await self._compare_settings.get_or_create(result.service_id))
+        settings = CompareSettings.model_validate(
+            await self._compare_settings.get_or_create(service_id=result.service_id)
+        )
         averages = await self._results.get_averages(**scope)
         compare = get_method_result_summary_compare(
-            result, previous, settings, averages
+            result=result,
+            previous_result=previous,
+            compare_settings=settings,
+            method_result_averages=averages,
         )
         return MethodWithComparison(result=result, compare=compare)

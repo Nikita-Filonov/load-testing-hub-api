@@ -11,7 +11,9 @@ async def get_method_result_details(
     query: GetMethodResultDetailsQuery,
     service: MethodResultsService,
 ) -> GetMethodResultDetailsResponse:
-    result = await service.get(method_result_id, query.scenario_id)
+    result = await service.get(
+        result_id=method_result_id, scenario_id=query.scenario_id
+    )
     details = MethodResultDetails.model_validate(result.result)
     details.compare = result.compare
     return GetMethodResultDetailsResponse(details=details)

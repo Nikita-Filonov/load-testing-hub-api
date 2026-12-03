@@ -17,4 +17,8 @@ async def get_load_test_result_details(
     query: GetLoadTestResultDetailsQuery,
     service: RunResultsService,
 ) -> GetLoadTestResultDetailsResponse:
-    return to_run_details(await service.get(load_test_result_id, query.scenario_id))
+    return to_run_details(
+        item=await service.get(
+            result_id=load_test_result_id, scenario_id=query.scenario_id
+        )
+    )

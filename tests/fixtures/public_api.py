@@ -190,23 +190,33 @@ class Workload:
 @pytest.fixture
 async def workload(api_client: AsyncClient, api_database: AsyncConnection) -> Workload:
     service = await create_service(api_client)
-    scenario = await create_scenario(api_client, service["id"])
-    previous = await create_run(api_client, service["id"], scenario["id"], rps=80)
+    scenario = await create_scenario(client=api_client, service_id=service["id"])
+    previous = await create_run(
+        client=api_client, service_id=service["id"], scenario_id=scenario["id"], rps=80
+    )
     previous_methods = await create_methods(
-        api_client, service["id"], scenario["id"], previous["id"], rps=80
+        client=api_client,
+        service_id=service["id"],
+        scenario_id=scenario["id"],
+        result_id=previous["id"],
+        rps=80,
     )
     started_at = START + timedelta(days=1)
     current = await create_run(
-        api_client,
-        service["id"],
-        scenario["id"],
+        client=api_client,
+        service_id=service["id"],
+        scenario_id=scenario["id"],
         started_at=started_at,
         version="checkout-v2",
         rps=120,
         response_time=80,
     )
     current_methods = await create_methods(
-        api_client, service["id"], scenario["id"], current["id"], rps=120
+        client=api_client,
+        service_id=service["id"],
+        scenario_id=scenario["id"],
+        result_id=current["id"],
+        rps=120,
     )
     # PostgreSQL's now() is constant within the outer test transaction. Seed
     # distinct ingestion times to represent two runs sent on different days.

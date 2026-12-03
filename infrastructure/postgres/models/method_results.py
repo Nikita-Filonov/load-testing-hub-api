@@ -16,7 +16,9 @@ if TYPE_CHECKING:
 class MethodResultsModel(MetricsModel, ContentLengthModel, StatusModel):
     __tablename__ = "method_results"
 
-    id: Mapped[int] = Column(Integer, nullable=False, primary_key=True, autoincrement=True)
+    id: Mapped[int] = Column(
+        Integer, nullable=False, primary_key=True, autoincrement=True
+    )
     method: Mapped[str] = Column(String(200), nullable=False)
     protocol: Mapped[str] = Column(String(20), nullable=False)
     created_at: Mapped[datetime] = Column(
@@ -24,31 +26,27 @@ class MethodResultsModel(MetricsModel, ContentLengthModel, StatusModel):
     )
 
     service_id: Mapped[int] = Column(
-        Integer,
-        ForeignKey("services.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("services.id", ondelete="CASCADE"), nullable=False
     )
     service: Mapped["ServicesModel"] = relationship("ServicesModel")
 
     scenario_id: Mapped[int] = Column(
-        Integer,
-        ForeignKey("scenarios.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("scenarios.id", ondelete="CASCADE"), nullable=False
     )
 
     load_test_result_id: Mapped[int] = Column(
-        Integer,
-        ForeignKey("load_test_results.id", ondelete="CASCADE"),
-        nullable=False
+        Integer, ForeignKey("load_test_results.id", ondelete="CASCADE"), nullable=False
     )
-    load_test_result: Mapped["LoadTestResultsModel"] = relationship("LoadTestResultsModel")
+    load_test_result: Mapped["LoadTestResultsModel"] = relationship(
+        "LoadTestResultsModel"
+    )
 
     def get_compare_title(self) -> str:
-        return f"{self.load_test_result.get_compare_title()}: {get_short_method(self.method, self.protocol)}"
+        return f"{self.load_test_result.get_compare_title()}: {get_short_method(method=self.method, protocol=self.protocol)}"
 
     @classmethod
     def get_average_allowed_columns(cls):
         return (
             *MetricsModel.get_average_allowed_columns(),
-            *ContentLengthModel.get_average_allowed_columns()
+            *ContentLengthModel.get_average_allowed_columns(),
         )

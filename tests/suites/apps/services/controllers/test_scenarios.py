@@ -22,11 +22,11 @@ async def test_create_scenario_creates_settings_for_new_scenario(
         runtimeDuration="5m",
     )
 
-    response = await create_scenario(request, scenario_service)
+    response = await create_scenario(request=request, service=scenario_service)
 
     scenarios_repository.create.assert_awaited_once()
-    assert scenarios_repository.create.await_args.args[0]["service_id"] == 7
-    scenario_settings_repository.get_or_create.assert_awaited_once_with(12)
+    assert scenarios_repository.create.await_args.kwargs["data"]["service_id"] == 7
+    scenario_settings_repository.get_or_create.assert_awaited_once_with(scenario_id=12)
     assert response.details.id == 12
 
 
@@ -36,7 +36,7 @@ async def test_delete_scenario_clears_its_results(
     method_results_repository: SimpleNamespace,
     load_test_results_repository: SimpleNamespace,
 ) -> None:
-    await delete_scenario(12, scenario_service)
+    await delete_scenario(scenario_id=12, service=scenario_service)
 
     for repository in (
         scenarios_repository,

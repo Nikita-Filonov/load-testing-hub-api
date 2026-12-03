@@ -36,7 +36,7 @@ def get_method_result_compare_average_summary(
     average_summary = MethodResultCompareAverageSummary(
         **{
             metric_key.value: get_average(
-                [
+                items=[
                     getattr(compare, metric_key.value).expected
                     for compare in method_compares
                 ]
@@ -46,7 +46,7 @@ def get_method_result_compare_average_summary(
     )
 
     return MethodResultCompare.build(
-        BuildMethodResultCompare(
+        params=BuildMethodResultCompare(
             method=method_result.method,
             context=CompareSettingsContext.COMPARE_RESULT_WITH_RESULTS,
             settings=settings,
@@ -65,7 +65,7 @@ def get_load_test_compare_averages_summary(
     average_summary = LoadTestCompareAveragesSummary(
         **{
             metric_key.value: get_average(
-                [
+                items=[
                     getattr(compare.load_test_result_compare, metric_key.value).expected
                     for compare in compares
                 ]
@@ -75,7 +75,7 @@ def get_load_test_compare_averages_summary(
     )
 
     return LoadTestResultCompare.build(
-        BuildBaseCompareParams(
+        params=BuildBaseCompareParams(
             context=CompareSettingsContext.COMPARE_RESULT_WITH_RESULTS,
             settings=settings,
             actual_instance=load_test_result,

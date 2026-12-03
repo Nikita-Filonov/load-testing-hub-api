@@ -10,11 +10,11 @@ class RatioResult(BaseModel):
     id: UUID4 = Field(default_factory=uuid4)
     name: str
     ratio: float
-    tasks: list['RatioResult']
+    tasks: list["RatioResult"]
 
-    @field_validator('name')
+    @field_validator("name")
     def validate_name(cls, name: str) -> str:
-        return snake_case_to_pascal_case(name)
+        return snake_case_to_pascal_case(string=name)
 
 
 class RatioResultList(RootModel):
@@ -23,7 +23,9 @@ class RatioResultList(RootModel):
 
 class GetRatioResultResponse(DatabaseSchema):
     ratio_total: RatioResultList = Field(default=RatioResultList(), alias="ratioTotal")
-    ratio_per_class: RatioResultList = Field(default=RatioResultList(), alias="ratioPerClass")
+    ratio_per_class: RatioResultList = Field(
+        default=RatioResultList(), alias="ratioPerClass"
+    )
 
 
 class CreateRatioResultRequest(GetRatioResultResponse):

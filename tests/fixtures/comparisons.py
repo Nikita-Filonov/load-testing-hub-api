@@ -31,9 +31,9 @@ def run_comparison_service(
     compare_settings_repository: SimpleNamespace,
 ) -> RunComparisonService:
     return RunComparisonService(
-        load_test_results_repository,
-        method_results_repository,
-        compare_settings_repository,
+        load_test_results=load_test_results_repository,
+        method_results=method_results_repository,
+        compare_settings=compare_settings_repository,
     )
 
 
@@ -45,8 +45,8 @@ def scenario_comparison_service(
     scenario_settings_repository: SimpleNamespace,
 ) -> ScenarioComparisonService:
     return ScenarioComparisonService(
-        load_test_results_repository,
-        method_results_repository,
-        compare_settings_repository,
-        scenario_settings_repository,
+        load_test_results=load_test_results_repository,
+        method_results=method_results_repository,
+        compare_settings=compare_settings_repository,
+        scenario_settings=scenario_settings_repository,
     )

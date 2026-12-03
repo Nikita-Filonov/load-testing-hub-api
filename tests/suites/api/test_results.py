@@ -22,9 +22,14 @@ async def test_run_filters_pagination_and_previous_comparison_follow_the_page(
     api_client: AsyncClient, workload: Workload
 ) -> None:
     other = await create_scenario(
-        api_client, workload.service_id, name="Other scenario"
+        client=api_client, service_id=workload.service_id, name="Other scenario"
     )
-    await create_run(api_client, workload.service_id, other["id"], version="other")
+    await create_run(
+        client=api_client,
+        service_id=workload.service_id,
+        scenario_id=other["id"],
+        version="other",
+    )
     scope = {
         "serviceId": workload.service_id,
         "scenarioId": workload.scenario_id,
@@ -52,7 +57,9 @@ async def test_run_filters_pagination_and_previous_comparison_follow_the_page(
     assert [row["id"] for row in second["items"]] == [workload.previous_id]
 
     empty_page = response_json(
-        await api_client.get("load-test-results", params={**scope, "limit": 0, "offset": 1})
+        await api_client.get(
+            "load-test-results", params={**scope, "limit": 0, "offset": 1}
+        )
     )
     assert (empty_page["limit"], empty_page["offset"], empty_page["total"]) == (0, 1, 2)
     assert empty_page["items"] == []
@@ -176,7 +183,7 @@ async def test_uploaded_history_is_read_in_timestamp_order(
         "results": []
     }
     await write_history(
-        api_client,
+        client=api_client,
         result_id=workload.current_id,
         method_id=workload.current_method,
         started_at=workload.current_started_at,

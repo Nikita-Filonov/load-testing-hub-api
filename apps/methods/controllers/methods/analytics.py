@@ -26,8 +26,8 @@ async def get_method_details_percentiles_analytics(
     service: MethodAnalyticsService,
 ) -> GetPercentilesAnalyticsResponse:
     period = AnalyticsPeriod(**query.model_dump(exclude={"method"}))
-    results = await service.list_series(period, query.method)
-    return build_percentiles_analytics(results)
+    results = await service.list_series(period=period, method=query.method)
+    return build_percentiles_analytics(results=results)
 
 
 async def get_method_details_number_of_requests_analytics(
@@ -35,8 +35,8 @@ async def get_method_details_number_of_requests_analytics(
     service: MethodAnalyticsService,
 ) -> GetNumberOfRequestsAnalyticsResponse:
     period = AnalyticsPeriod(**query.model_dump(exclude={"method"}))
-    results = await service.list_series(period, query.method)
-    return build_number_of_requests_analytics(results)
+    results = await service.list_series(period=period, method=query.method)
+    return build_number_of_requests_analytics(results=results)
 
 
 async def get_method_details_requests_per_second_analytics(
@@ -44,8 +44,8 @@ async def get_method_details_requests_per_second_analytics(
     service: MethodAnalyticsService,
 ) -> GetRequestsPerSecondAnalyticsResponse:
     period = AnalyticsPeriod(**query.model_dump(exclude={"method"}))
-    results = await service.list_series(period, query.method)
-    return build_requests_per_second_analytics(results)
+    results = await service.list_series(period=period, method=query.method)
+    return build_requests_per_second_analytics(results=results)
 
 
 async def get_method_details_response_times_analytics(
@@ -53,5 +53,5 @@ async def get_method_details_response_times_analytics(
     service: MethodAnalyticsService,
 ) -> GetResponseTimesAnalyticsResponse:
     period = AnalyticsPeriod(**query.model_dump(exclude={"method"}))
-    results = await service.list_series(period, query.method)
-    return build_response_times_analytics(results)
+    results = await service.list_series(period=period, method=query.method)
+    return build_response_times_analytics(results=results)

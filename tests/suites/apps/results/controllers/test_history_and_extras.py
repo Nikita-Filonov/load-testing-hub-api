@@ -49,32 +49,36 @@ async def test_result_history_read_and_write_preserves_parent_and_metrics(
         filter_by_method_result_id=AsyncMock(return_value=[history]),
         create_multiple=AsyncMock(),
     )
-    service = ResultsHistoryService(repository, repository)
+    service = ResultsHistoryService(runs=repository, methods=repository)
     if kind == "load":
         response = await get_load_test_results_history(
-            GetLoadTestResultsHistoryQuery(loadTestResultId=11), service
+            query=GetLoadTestResultsHistoryQuery(loadTestResultId=11), service=service
         )
         request = CreateLoadTestResultsHistoryRequest(
             loadTestResultId=11,
             results=[ResultsHistory(datetime=START, **metric_values())],
         )
-        await create_load_test_results_history(request, service)
-        repository.filter_by_load_test_result_id.assert_awaited_once_with(11)
+        await create_load_test_results_history(request=request, service=service)
+        repository.filter_by_load_test_result_id.assert_awaited_once_with(
+            load_test_result_id=11
+        )
         parent_field = "load_test_result_id"
     else:
         response = await get_method_results_history(
-            GetMethodResultsHistoryQuery(methodResultId=21), service
+            query=GetMethodResultsHistoryQuery(methodResultId=21), service=service
         )
         request = CreateMethodResultsHistoryRequest(
             methodResultId=21,
             results=[ResultsHistory(datetime=START, **metric_values())],
         )
-        await create_method_results_history(request, service)
-        repository.filter_by_method_result_id.assert_awaited_once_with(21)
+        await create_method_results_history(request=request, service=service)
+        repository.filter_by_method_result_id.assert_awaited_once_with(
+            method_result_id=21
+        )
         parent_field = "method_result_id"
 
     assert response.results[0].requests_per_second == 100
-    created = repository.create_multiple.await_args.args[0]
+    created = repository.create_multiple.await_args.kwargs["data"]
     assert len(created) == 1
     assert created[0][parent_field] == (11 if kind == "load" else 21)
     assert created[0]["number_of_requests"] == 1000
@@ -96,18 +100,25 @@ async def test_exception_results_list_details_and_bulk_create() -> None:
         ],
     )
 
-    service = ExceptionResultsService(repository)
+    service = ExceptionResultsService(results=repository)
     listed = await get_exception_results(
-        GetExceptionResultsQuery(loadTestResultId=11), service
+        query=GetExceptionResultsQuery(loadTestResultId=11), service=service
     )
-    detailed = await get_exception_result_details(31, service)
-    await create_exception_results(request, service)
+    detailed = await get_exception_result_details(
+        exception_result_id=31, service=service
+    )
+    await create_exception_results(request=request, service=service)
 
-    repository.filter_by_load_test_result_id.assert_awaited_once_with(11)
-    repository.get_by_id.assert_awaited_once_with(31)
+    repository.filter_by_load_test_result_id.assert_awaited_once_with(
+        load_test_result_id=11
+    )
+    repository.get_by_id.assert_awaited_once_with(exception_result_id=31)
     assert listed.results[0].number_of_exceptions == 4
     assert detailed.details.details == "After 30s"
-    assert repository.create_multiple.await_args.args[0][0]["load_test_result_id"] == 11
+    assert (
+        repository.create_multiple.await_args.kwargs["data"][0]["load_test_result_id"]
+        == 11
+    )
 
 
 async def test_ratio_result_handles_absent_result_and_serializes_new_result() -> None:
@@ -115,19 +126,19 @@ async def test_ratio_result_handles_absent_result_and_serializes_new_result() ->
         get_by_load_test_result_id=AsyncMock(return_value=None), create=AsyncMock()
     )
 
-    service = RatioResultsService(repository)
-    missing = await get_ratio_result(11, service)
+    service = RatioResultsService(results=repository)
+    missing = await get_ratio_result(load_test_result_id=11, service=service)
     request = CreateRatioResultRequest(
         loadTestResultId=11,
         ratioTotal=[{"name": "read_task", "ratio": 0.7, "tasks": []}],
         ratioPerClass=[],
     )
-    await create_ratio_result(request, service)
+    await create_ratio_result(request=request, service=service)
     repository.get_by_load_test_result_id.return_value = Record(
         ratio_total=request.ratio_total, ratio_per_class=request.ratio_per_class
     )
-    found = await get_ratio_result(11, service)
+    found = await get_ratio_result(load_test_result_id=11, service=service)
 
     assert missing.ratio_total.root == []
     assert found.ratio_total.root[0].name == "ReadTask"
-    repository.create.assert_awaited_once_with(request.model_dump(mode="json"))
+    repository.create.assert_awaited_once_with(data=request.model_dump(mode="json"))

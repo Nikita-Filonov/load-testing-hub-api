@@ -12,7 +12,7 @@ from services.results.history import ResultsHistoryService
 async def get_load_test_results_history(
     query: GetLoadTestResultsHistoryQuery, service: ResultsHistoryService
 ) -> GetResultsHistoryResponse:
-    results = await service.list_runs(query.load_test_result_id)
+    results = await service.list_runs(load_test_result_id=query.load_test_result_id)
 
     return GetResultsHistoryResponse(
         results=[ResultsHistory.model_validate(result) for result in results]
@@ -23,5 +23,6 @@ async def create_load_test_results_history(
     request: CreateLoadTestResultsHistoryRequest, service: ResultsHistoryService
 ):
     await service.create_runs(
-        request.load_test_result_id, [result.model_dump() for result in request.results]
+        load_test_result_id=request.load_test_result_id,
+        rows=[result.model_dump() for result in request.results],
     )

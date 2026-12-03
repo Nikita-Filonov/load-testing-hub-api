@@ -27,4 +27,4 @@ async def get_compare_result_with_averages_view(
     ],
     service: RunComparisonServiceDependency,
 ):
-    return await get_compare_result_with_averages(query, service=service)
+    return await get_compare_result_with_averages(query=query, service=service)

@@ -60,7 +60,7 @@ async def test_scenario_creation_rolls_back_if_settings_creation_fails(
     )
 
     with pytest.raises(InjectedFailure, match="settings write failed"):
-        await create_scenario(api_client, service["id"])
+        await create_scenario(client=api_client, service_id=service["id"])
 
     scenarios = await api_database.scalar(
         select(func.count())
@@ -160,7 +160,7 @@ async def test_concurrent_first_access_creates_one_settings_record(
     service_id = None
     try:
         async with factory.begin() as session:
-            service = await ServicesRepository(session).create(
+            service = await ServicesRepository(session=session).create(
                 {**SERVICE, "name": f"Race {uuid4().hex}"}
             )
             service_id = service.id
@@ -171,7 +171,7 @@ async def test_concurrent_first_access_creates_one_settings_record(
 
         async def read_settings() -> CompareSettingsModel:
             async with race_factory.begin() as session:
-                return await CompareSettingsRepository(session).get_or_create(
+                return await CompareSettingsRepository(session=session).get_or_create(
                     service_id
                 )
 

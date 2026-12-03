@@ -38,9 +38,11 @@ def public_contract() -> str:
                 )
                 or "-"
             )
-            body = payload_fields(specification, operation.get("requestBody", {}))
+            body = payload_fields(
+                specification=specification, message=operation.get("requestBody", {})
+            )
             responses = "; ".join(
-                f"{status} ({payload_fields(specification, response)})"
+                f"{status} ({payload_fields(specification=specification, message=response)})"
                 for status, response in sorted(operation["responses"].items())
                 if status.startswith("2")
             )

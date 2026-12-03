@@ -44,6 +44,7 @@ def get_kubernetes_integration_url(
 class IntegrationURLService:
     def __init__(
         self,
+        *,
         settings: Settings,
         integrations: IntegrationsRepository,
         load_test_results: LoadTestResultsRepository,
@@ -58,16 +59,28 @@ class IntegrationURLService:
         load_test_result_id: int,
         system_type: IntegrationSystemType,
     ) -> str:
-        integration = await self._integrations.get_by_id(integration_id)
-        result = await self._load_test_results.get_by_id(load_test_result_id)
+        integration = await self._integrations.get_by_id(integration_id=integration_id)
+        result = await self._load_test_results.get_by_id(
+            load_test_result_id=load_test_result_id
+        )
 
         match system_type:
             case IntegrationSystemType.KIBANA:
-                return get_kibana_integration_url(self._settings, integration, result)
+                return get_kibana_integration_url(
+                    settings=self._settings,
+                    integration=integration,
+                    load_test_result=result,
+                )
             case IntegrationSystemType.GRAFANA:
-                return get_grafana_integration_url(self._settings, integration, result)
+                return get_grafana_integration_url(
+                    settings=self._settings,
+                    integration=integration,
+                    load_test_result=result,
+                )
             case IntegrationSystemType.KUBERNETES:
-                return get_kubernetes_integration_url(self._settings, integration)
+                return get_kubernetes_integration_url(
+                    settings=self._settings, integration=integration
+                )
             case _:
                 raise ValueError(
                     f"Unsupported integration system type: {integration.system_type}"

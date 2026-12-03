@@ -32,6 +32,7 @@ def align_history(series: Sequence[HistorySeries]) -> list[HistorySeries]:
 class ComparisonHistoryService:
     def __init__(
         self,
+        *,
         runs: LoadTestResultsRepository,
         run_history: LoadTestResultsHistoryRepository,
         methods: MethodResultsRepository,
@@ -45,15 +46,17 @@ class ComparisonHistoryService:
     async def runs(
         self, load_test_result_id: int, reference_ids: list[int]
     ) -> list[HistorySeries]:
-        references = await self._runs.filter_by_ids_groped(reference_ids)
+        references = await self._runs.filter_by_ids_groped(ids=reference_ids)
         current = await self._run_history.filter_by_load_test_result_id(
-            load_test_result_id
+            load_test_result_id=load_test_result_id
         )
         reference_history = (
-            await self._run_history.filter_by_load_test_result_ids_groped(reference_ids)
+            await self._run_history.filter_by_load_test_result_ids_groped(
+                load_test_result_ids=reference_ids
+            )
         )
         return align_history(
-            [
+            series=[
                 HistorySeries(title="Current", results=current),
                 *[
                     HistorySeries(
@@ -70,18 +73,20 @@ class ComparisonHistoryService:
         result = await self._methods.get_by_method(
             method=method, load_test_result_id=load_test_result_id
         )
-        current = await self._method_history.filter_by_method_result_id(result.id)
+        current = await self._method_history.filter_by_method_result_id(
+            method_result_id=result.id
+        )
         references = await self._methods.index_for_runs(
             method=method, protocol=result.protocol, load_test_result_ids=reference_ids
         )
         reference_history = (
             await self._method_history.filter_by_method_result_ids_groped(
-                list(references)
+                method_result_ids=list(references)
             )
         )
-        title = f"Current: {get_short_method(result.method, result.protocol)}"
+        title = f"Current: {get_short_method(method=result.method, protocol=result.protocol)}"
         return align_history(
-            [
+            series=[
                 HistorySeries(title=title, results=current),
                 *[
                     HistorySeries(

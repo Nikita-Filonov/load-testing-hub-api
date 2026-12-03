@@ -80,7 +80,7 @@ def test_highlight_uses_the_threshold_for_the_current_context(
         setattr(comparison_settings.highlight_threshold, other_context.value, -21)
     setattr(comparison_settings.highlight_threshold, context.value, -20)
 
-    comparison = score(comparison_settings, context)
+    comparison = score(settings=comparison_settings, context=context)
 
     assert comparison.compare == -20
     assert comparison.highlight is True

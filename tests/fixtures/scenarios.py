@@ -61,8 +61,8 @@ def scenario_service(
     load_test_results_repository: SimpleNamespace,
 ) -> ScenarioService:
     return ScenarioService(
-        scenarios_repository,
-        scenario_settings_repository,
-        method_results_repository,
-        load_test_results_repository,
+        scenarios=scenarios_repository,
+        settings=scenario_settings_repository,
+        method_results=method_results_repository,
+        load_test_results=load_test_results_repository,
     )

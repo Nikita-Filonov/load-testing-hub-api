@@ -45,7 +45,7 @@ async def get_methods_view(
     query: Annotated[GetMethodsQuery, Depends(GetMethodsQuery.as_query)],
     service: MethodAnalyticsServiceDependency,
 ):
-    return await get_methods(query, service)
+    return await get_methods(query=query, service=service)
 
 
 @methods_router.get("/short", response_model=GetShortMethodsResponse)
@@ -53,7 +53,7 @@ async def get_short_methods_view(
     query: Annotated[GetShortMethodsQuery, Depends(GetShortMethodsQuery.as_query)],
     service: MethodAnalyticsServiceDependency,
 ):
-    return await get_short_methods(query, service)
+    return await get_short_methods(query=query, service=service)
 
 
 @methods_router.get("/details", response_model=GetMethodDetailsResponse)
@@ -61,7 +61,7 @@ async def get_method_details_view(
     query: Annotated[GetMethodDetailsQuery, Depends(GetMethodDetailsQuery.as_query)],
     service: MethodAnalyticsServiceDependency,
 ):
-    return await get_method_details(query, service)
+    return await get_method_details(query=query, service=service)
 
 
 @methods_router.get(
@@ -73,7 +73,7 @@ async def get_method_details_percentiles_analytics_view(
     ],
     service: MethodAnalyticsServiceDependency,
 ):
-    return await get_method_details_percentiles_analytics(query, service)
+    return await get_method_details_percentiles_analytics(query=query, service=service)
 
 
 @methods_router.get(
@@ -86,7 +86,9 @@ async def get_method_details_response_times_analytics_view(
     ],
     service: MethodAnalyticsServiceDependency,
 ):
-    return await get_method_details_response_times_analytics(query, service)
+    return await get_method_details_response_times_analytics(
+        query=query, service=service
+    )
 
 
 @methods_router.get(
@@ -99,7 +101,9 @@ async def get_method_details_number_of_requests_analytics_view(
     ],
     service: MethodAnalyticsServiceDependency,
 ):
-    return await get_method_details_number_of_requests_analytics(query, service)
+    return await get_method_details_number_of_requests_analytics(
+        query=query, service=service
+    )
 
 
 @methods_router.get(
@@ -112,4 +116,6 @@ async def get_method_details_requests_per_second_analytics_view(
     ],
     service: MethodAnalyticsServiceDependency,
 ):
-    return await get_method_details_requests_per_second_analytics(query, service)
+    return await get_method_details_requests_per_second_analytics(
+        query=query, service=service
+    )

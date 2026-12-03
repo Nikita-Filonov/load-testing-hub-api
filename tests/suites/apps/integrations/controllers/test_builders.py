@@ -45,12 +45,16 @@ async def test_integration_url_uses_system_specific_time_format(
     )
 
     response = await build_integration_url(
-        request,
-        IntegrationURLService(
-            integration_settings, integrations_repository, load_test_results_repository
+        request=request,
+        service=IntegrationURLService(
+            settings=integration_settings,
+            integrations=integrations_repository,
+            load_test_results=load_test_results_repository,
         ),
     )
 
     assert str(response.integration_url) == expected
-    integrations_repository.get_by_id.assert_awaited_once_with(4)
-    load_test_results_repository.get_by_id.assert_awaited_once_with(11)
+    integrations_repository.get_by_id.assert_awaited_once_with(integration_id=4)
+    load_test_results_repository.get_by_id.assert_awaited_once_with(
+        load_test_result_id=11
+    )

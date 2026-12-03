@@ -14,7 +14,7 @@ from services.integrations.service import IntegrationService
 async def get_integration(
     integration_id: int, service: IntegrationService
 ) -> GetIntegrationResponse:
-    integration = await service.get(integration_id)
+    integration = await service.get(integration_id=integration_id)
 
     return GetIntegrationResponse(integration=Integration.model_validate(integration))
 
@@ -46,7 +46,7 @@ async def get_short_integrations(
 async def create_integration(
     request: CreateIntegrationRequest, service: IntegrationService
 ) -> GetIntegrationResponse:
-    integration = await service.create(request.model_dump(mode="json"))
+    integration = await service.create(fields=request.model_dump(mode="json"))
 
     return GetIntegrationResponse(integration=Integration.model_validate(integration))
 
@@ -55,7 +55,8 @@ async def update_integration(
     integration_id: int, request: UpdateIntegrationRequest, service: IntegrationService
 ):
     integration = await service.update(
-        integration_id, request.model_dump(mode="json", exclude_unset=True)
+        integration_id=integration_id,
+        fields=request.model_dump(mode="json", exclude_unset=True),
     )
 
     return GetIntegrationResponse(integration=Integration.model_validate(integration))

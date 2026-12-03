@@ -23,33 +23,41 @@ def get_run_results_service(
     method_results: MethodResultsRepositoryDependency,
     compare_settings: CompareSettingsRepositoryDependency,
 ) -> RunResultsService:
-    return RunResultsService(load_test_results, method_results, compare_settings)
+    return RunResultsService(
+        results=load_test_results,
+        method_results=method_results,
+        compare_settings=compare_settings,
+    )
 
 
 def get_method_results_service(
     method_results: MethodResultsRepositoryDependency,
     compare_settings: CompareSettingsRepositoryDependency,
 ) -> MethodResultsService:
-    return MethodResultsService(method_results, compare_settings)
+    return MethodResultsService(
+        results=method_results, compare_settings=compare_settings
+    )
 
 
 def get_results_history_service(
     load_test_results_history: LoadTestResultsHistoryRepositoryDependency,
     method_results_history: MethodResultsHistoryRepositoryDependency,
 ) -> ResultsHistoryService:
-    return ResultsHistoryService(load_test_results_history, method_results_history)
+    return ResultsHistoryService(
+        runs=load_test_results_history, methods=method_results_history
+    )
 
 
 def get_exception_results_service(
     exception_results: ExceptionResultsRepositoryDependency,
 ) -> ExceptionResultsService:
-    return ExceptionResultsService(exception_results)
+    return ExceptionResultsService(results=exception_results)
 
 
 def get_ratio_results_service(
     ratio_results: RatioResultsRepositoryDependency,
 ) -> RatioResultsService:
-    return RatioResultsService(ratio_results)
+    return RatioResultsService(results=ratio_results)
 
 
 RunResultsServiceDependency = Annotated[

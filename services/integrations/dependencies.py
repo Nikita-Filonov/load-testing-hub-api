@@ -14,7 +14,7 @@ from services.integrations.url_builder import IntegrationURLService
 def get_integration_service(
     integrations: IntegrationsRepositoryDependency,
 ) -> IntegrationService:
-    return IntegrationService(integrations)
+    return IntegrationService(integrations=integrations)
 
 
 def get_integration_url_service(
@@ -22,7 +22,11 @@ def get_integration_url_service(
     integrations: IntegrationsRepositoryDependency,
     load_test_results: LoadTestResultsRepositoryDependency,
 ) -> IntegrationURLService:
-    return IntegrationURLService(settings, integrations, load_test_results)
+    return IntegrationURLService(
+        settings=settings,
+        integrations=integrations,
+        load_test_results=load_test_results,
+    )
 
 
 IntegrationServiceDependency = Annotated[

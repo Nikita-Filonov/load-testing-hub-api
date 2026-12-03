@@ -41,7 +41,7 @@ async def test_method_analytics_aggregate_each_method(
     )
 
     response = await controller(
-        query, MethodAnalyticsService(method_results_repository)
+        query, MethodAnalyticsService(results=method_results_repository)
     )
 
     method_results_repository.filter_with_distinct_by_method.assert_awaited_once_with(

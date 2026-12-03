@@ -91,7 +91,7 @@ class BaseCompare(BaseModel):
 
     @classmethod
     def build(cls, params: BuildBaseCompareParams) -> Self:
-        compare_metrics = cls.get_compare_metrics(params)
+        compare_metrics = cls.get_compare_metrics(params=params)
         return cls(context=params.context, settings=params.settings, **compare_metrics)
 
     def _weighted_metrics(self) -> list[tuple[MetricKey, ComparePercentWithWeight]]:
@@ -99,7 +99,7 @@ class BaseCompare(BaseModel):
             (
                 metric_key,
                 ComparePercentWithWeight(
-                    weight, getattr(self, metric_key.value).compare
+                    weight=weight, percent=getattr(self, metric_key.value).compare
                 ),
             )
             for metric_key in self.get_metric_keys()
@@ -110,7 +110,7 @@ class BaseCompare(BaseModel):
     @property
     def compare(self) -> float:
         return get_compare_percent_with_weight(
-            term for _, term in self._weighted_metrics()
+            compares=(term for _, term in self._weighted_metrics())
         )
 
     @computed_field(alias="explanation")
@@ -118,7 +118,9 @@ class BaseCompare(BaseModel):
     def explanation(self) -> CompareExplanationSummary:
         terms = self._weighted_metrics()
         return CompareExplanationSummary(
-            compare=get_compare_percent_with_weight(term for _, term in terms),
+            compare=get_compare_percent_with_weight(
+                compares=(term for _, term in terms)
+            ),
             explanations=[
                 CompareExplanation(
                     metric=MetricName[key.name],
@@ -152,7 +154,7 @@ class MethodResultCompare(BaseCompare):
 
     @classmethod
     def build(cls, params: BuildMethodResultCompare) -> Self:
-        compare_metrics = cls.get_compare_metrics(params)
+        compare_metrics = cls.get_compare_metrics(params=params)
         return cls(
             method=params.method,
             context=params.context,

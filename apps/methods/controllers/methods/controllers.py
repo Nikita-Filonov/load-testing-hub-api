@@ -18,7 +18,7 @@ async def get_methods(
 ) -> GetMethodsResponse:
     period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
     averages = await service.list_averages(
-        period, method=query.method, protocol=query.protocol
+        period=period, method=query.method, protocol=query.protocol
     )
 
     return GetMethodsResponse(
@@ -43,7 +43,9 @@ async def get_methods(
 async def get_short_methods(
     query: GetShortMethodsQuery, service: MethodAnalyticsService
 ) -> GetShortMethodsResponse:
-    results = await service.list_short(query.service_id, query.scenario_id)
+    results = await service.list_short(
+        service_id=query.service_id, scenario_id=query.scenario_id
+    )
 
     return GetShortMethodsResponse(
         methods=[ShortMethod.model_validate(result) for result in results]
@@ -54,7 +56,9 @@ async def get_method_details(
     query: GetMethodDetailsQuery, service: MethodAnalyticsService
 ) -> GetMethodDetailsResponse:
     period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
-    averages = await service.get_average(period, query.method, query.protocol)
+    averages = await service.get_average(
+        period=period, method=query.method, protocol=query.protocol
+    )
 
     return GetMethodDetailsResponse(
         details=MethodDetails(

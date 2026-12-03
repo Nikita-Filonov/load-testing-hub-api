@@ -35,7 +35,7 @@ async def get_load_test_results_view(
     ],
     service: RunResultsServiceDependency,
 ):
-    return await get_load_test_results(query, service=service)
+    return await get_load_test_results(query=query, service=service)
 
 
 @load_test_results_router.get(
@@ -58,7 +58,7 @@ async def create_load_test_result_view(
     request: CreateLoadTestResultRequest,
     service: RunResultsServiceDependency,
 ):
-    return await create_load_test_result(request, service=service)
+    return await create_load_test_result(request=request, service=service)
 
 
 @load_test_results_router.patch(
@@ -85,4 +85,6 @@ async def delete_load_test_result_view(
     load_test_result_id: int,
     service: RunResultsServiceDependency,
 ):
-    return await delete_load_test_result(load_test_result_id, service=service)
+    return await delete_load_test_result(
+        load_test_result_id=load_test_result_id, service=service
+    )

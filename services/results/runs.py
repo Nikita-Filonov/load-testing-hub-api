@@ -34,6 +34,7 @@ class RunWithComparison:
 class RunResultsService:
     def __init__(
         self,
+        *,
         results: LoadTestResultsRepository,
         method_results: MethodResultsRepository,
         compare_settings: CompareSettingsRepository,
@@ -46,7 +47,9 @@ class RunResultsService:
         self, filters: RunResultsFilter
     ) -> tuple[list[RunWithComparison], int]:
         results, total = await self._results.filter_with_pagination(**asdict(filters))
-        settings = CompareSettings.model_validate(await self._compare_settings.get_or_create(filters.service_id))
+        settings = CompareSettings.model_validate(
+            await self._compare_settings.get_or_create(service_id=filters.service_id)
+        )
         averages = await self._results.get_averages(
             service_id=filters.service_id, scenario_id=filters.scenario_id
         )
@@ -69,30 +72,35 @@ class RunResultsService:
         return items, total
 
     async def get(self, result_id: int, scenario_id: int | None) -> RunWithComparison:
-        result = await self._results.get_by_id(result_id)
+        result = await self._results.get_by_id(load_test_result_id=result_id)
         previous = await self._results.get_previous(
             service_id=result.service_id,
             scenario_id=scenario_id,
             load_test_result_id=result_id,
         )
-        settings = CompareSettings.model_validate(await self._compare_settings.get_or_create(result.service_id))
+        settings = CompareSettings.model_validate(
+            await self._compare_settings.get_or_create(service_id=result.service_id)
+        )
         averages = await self._results.get_averages(
             service_id=result.service_id, scenario_id=scenario_id
         )
         compare = get_load_test_result_summary_compare(
-            result, previous, settings, averages
+            result=result,
+            previous_result=previous,
+            compare_settings=settings,
+            load_test_result_averages=averages,
         )
         return RunWithComparison(result=result, compare=compare)
 
     async def create(self, fields: dict) -> RunWithComparison:
-        result = await self._results.create(fields)
-        return await self.get(result.id, result.scenario_id)
+        result = await self._results.create(data=fields)
+        return await self.get(result_id=result.id, scenario_id=result.scenario_id)
 
     async def update(
         self, result_id: int, scenario_id: int | None, fields: dict
     ) -> RunWithComparison:
-        await self._results.update(result_id, fields)
-        return await self.get(result_id, scenario_id)
+        await self._results.update(load_test_result_id=result_id, data=fields)
+        return await self.get(result_id=result_id, scenario_id=scenario_id)
 
     async def delete(self, result_id: int) -> None:
         await self._method_results.delete(load_test_result_id=result_id)

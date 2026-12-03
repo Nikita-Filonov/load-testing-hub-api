@@ -20,9 +20,12 @@ async def get_compare_load_test_results_history_response_times(
     service: ComparisonHistoryService,
 ) -> GetCompareResultsHistoryResponse[ResponseTimesSchema]:
     series = await service.runs(
-        query.load_test_result_id, query.compare_with_load_test_results
+        load_test_result_id=query.load_test_result_id,
+        reference_ids=query.compare_with_load_test_results,
     )
-    return build_history_response(series, CompareResultHistory[ResponseTimesSchema])
+    return build_history_response(
+        series=series, result_type=CompareResultHistory[ResponseTimesSchema]
+    )
 
 
 async def get_compare_load_test_results_history_number_of_users(
@@ -30,9 +33,12 @@ async def get_compare_load_test_results_history_number_of_users(
     service: ComparisonHistoryService,
 ) -> GetCompareResultsHistoryResponse[NumberOfUsersSchema]:
     series = await service.runs(
-        query.load_test_result_id, query.compare_with_load_test_results
+        load_test_result_id=query.load_test_result_id,
+        reference_ids=query.compare_with_load_test_results,
     )
-    return build_history_response(series, CompareResultHistory[NumberOfUsersSchema])
+    return build_history_response(
+        series=series, result_type=CompareResultHistory[NumberOfUsersSchema]
+    )
 
 
 async def get_compare_load_test_results_history_number_of_requests(
@@ -40,9 +46,12 @@ async def get_compare_load_test_results_history_number_of_requests(
     service: ComparisonHistoryService,
 ) -> GetCompareResultsHistoryResponse[NumberOfRequestsSchema]:
     series = await service.runs(
-        query.load_test_result_id, query.compare_with_load_test_results
+        load_test_result_id=query.load_test_result_id,
+        reference_ids=query.compare_with_load_test_results,
     )
-    return build_history_response(series, CompareResultHistory[NumberOfRequestsSchema])
+    return build_history_response(
+        series=series, result_type=CompareResultHistory[NumberOfRequestsSchema]
+    )
 
 
 async def get_compare_load_test_results_history_requests_per_second(
@@ -50,6 +59,9 @@ async def get_compare_load_test_results_history_requests_per_second(
     service: ComparisonHistoryService,
 ) -> GetCompareResultsHistoryResponse[RequestsPerSecondSchema]:
     series = await service.runs(
-        query.load_test_result_id, query.compare_with_load_test_results
+        load_test_result_id=query.load_test_result_id,
+        reference_ids=query.compare_with_load_test_results,
     )
-    return build_history_response(series, CompareResultHistory[RequestsPerSecondSchema])
+    return build_history_response(
+        series=series, result_type=CompareResultHistory[RequestsPerSecondSchema]
+    )

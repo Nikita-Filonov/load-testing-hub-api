@@ -39,9 +39,9 @@ def load_test_service_catalog(
     load_test_results_repository: SimpleNamespace,
 ) -> LoadTestServiceCatalog:
     return LoadTestServiceCatalog(
-        services_repository,
-        scenarios_repository,
-        integrations_repository,
-        method_results_repository,
-        load_test_results_repository,
+        services=services_repository,
+        scenarios=scenarios_repository,
+        integrations=integrations_repository,
+        method_results=method_results_repository,
+        load_test_results=load_test_results_repository,
     )

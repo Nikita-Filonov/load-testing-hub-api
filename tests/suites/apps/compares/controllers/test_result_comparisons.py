@@ -58,7 +58,9 @@ async def test_result_comparison_with_averages_combines_load_and_method_metrics(
         loadTestResultId=11, scenarioId=12, startDatetime=START, endDatetime=END
     )
 
-    response = await get_compare_result_with_averages(query, run_comparison_service)
+    response = await get_compare_result_with_averages(
+        query=query, service=run_comparison_service
+    )
 
     load_test_results_repository.get_averages.assert_awaited_once_with(
         service_id=7, scenario_id=12, start_datetime=START, end_datetime=END
@@ -89,11 +91,11 @@ async def test_result_comparison_with_scenario_uses_scenario_targets(
     ]
 
     response = await get_compare_result_with_scenario(
-        GetCompareResultWithScenarioQuery(loadTestResultId=11),
-        scenario_comparison_service,
+        query=GetCompareResultWithScenarioQuery(loadTestResultId=11),
+        service=scenario_comparison_service,
     )
 
-    scenario_settings_repository.get_or_create.assert_awaited_once_with(12)
+    scenario_settings_repository.get_or_create.assert_awaited_once_with(scenario_id=12)
     assert response.compare.scenario.id == 12
     assert response.compare.load_test_result_compare.requests_per_second.expected == 80
     assert (
@@ -115,7 +117,7 @@ async def test_average_comparison_with_scenario_uses_selected_period(
     )
 
     response = await get_compare_averages_with_scenario(
-        query, scenario_comparison_service
+        query=query, service=scenario_comparison_service
     )
 
     load_test_results_repository.get_averages.assert_awaited_once_with(
@@ -144,7 +146,7 @@ async def test_method_comparison_with_scenario_uses_matching_method_targets(
     )
 
     response = await get_compare_method_with_scenario(
-        query, scenario_comparison_service
+        query=query, service=scenario_comparison_service
     )
 
     method_results_repository.get_averages.assert_awaited_once_with(
@@ -198,13 +200,13 @@ async def test_multi_result_comparison_summarizes_each_metric_across_references(
     }
 
     response = await get_compare_result_with_results(
-        GetCompareResultWithResultsQuery(
+        query=GetCompareResultWithResultsQuery(
             loadTestResultId=11, compareWithLoadTestResults=[9, 10]
         ),
-        run_comparison_service,
+        service=run_comparison_service,
     )
 
-    load_test_results_repository.filter_by_ids.assert_awaited_once_with([9, 10])
+    load_test_results_repository.filter_by_ids.assert_awaited_once_with(ids=[9, 10])
     assert [item.compare_with_load_test_result.id for item in response.compares] == [
         9,
         10,

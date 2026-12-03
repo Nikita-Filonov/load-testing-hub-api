@@ -20,4 +20,4 @@ async def get_average_analytics_view(
     ],
     service: RunAnalyticsServiceDependency,
 ):
-    return await get_average_analytics(query, service)
+    return await get_average_analytics(query=query, service=service)

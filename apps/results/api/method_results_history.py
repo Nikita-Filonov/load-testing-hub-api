@@ -27,7 +27,7 @@ async def get_method_results_history_view(
     ],
     service: ResultsHistoryServiceDependency,
 ):
-    return await get_method_results_history(query, service=service)
+    return await get_method_results_history(query=query, service=service)
 
 
 @method_results_history_router.post("")
@@ -35,4 +35,4 @@ async def create_method_results_history_view(
     request: CreateMethodResultsHistoryRequest,
     service: ResultsHistoryServiceDependency,
 ):
-    return await create_method_results_history(request, service=service)
+    return await create_method_results_history(request=request, service=service)

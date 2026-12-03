@@ -38,7 +38,7 @@ async def get_results_percentiles_analytics_view(
     ],
     service: RunAnalyticsServiceDependency,
 ):
-    return await get_results_percentiles_analytics(query, service)
+    return await get_results_percentiles_analytics(query=query, service=service)
 
 
 @results_analytics_router.get(
@@ -50,7 +50,7 @@ async def get_results_number_of_requests_analytics_view(
     ],
     service: RunAnalyticsServiceDependency,
 ):
-    return await get_results_number_of_requests_analytics(query, service)
+    return await get_results_number_of_requests_analytics(query=query, service=service)
 
 
 @results_analytics_router.get(
@@ -62,7 +62,7 @@ async def get_results_requests_per_second_analytics_view(
     ],
     service: RunAnalyticsServiceDependency,
 ):
-    return await get_results_requests_per_second_analytics(query, service)
+    return await get_results_requests_per_second_analytics(query=query, service=service)
 
 
 @results_analytics_router.get(
@@ -74,4 +74,4 @@ async def get_results_response_times_analytics_view(
     ],
     service: RunAnalyticsServiceDependency,
 ):
-    return await get_results_response_times_analytics(query, service)
+    return await get_results_response_times_analytics(query=query, service=service)

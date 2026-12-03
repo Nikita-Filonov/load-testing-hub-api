@@ -42,7 +42,7 @@ async def test_method_detail_analytics_filter_method_and_period(
     )
 
     response = await controller(
-        query, MethodAnalyticsService(method_results_repository)
+        query, MethodAnalyticsService(results=method_results_repository)
     )
 
     method_results_repository.filter.assert_awaited_once_with(

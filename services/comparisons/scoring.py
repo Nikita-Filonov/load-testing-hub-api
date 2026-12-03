@@ -31,7 +31,7 @@ def get_compare_percent(
 
     result = ((actual - expected) / expected) * 100
 
-    return round(direction.get_percent(result), 2)
+    return round(direction.get_percent(percent=result), 2)
 
 
 def get_compare_percent_with_weight(

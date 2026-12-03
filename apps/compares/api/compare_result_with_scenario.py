@@ -27,4 +27,4 @@ async def get_compare_result_with_scenario_view(
     ],
     service: ScenarioComparisonServiceDependency,
 ):
-    return await get_compare_result_with_scenario(query, service=service)
+    return await get_compare_result_with_scenario(query=query, service=service)

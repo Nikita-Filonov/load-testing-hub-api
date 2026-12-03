@@ -57,9 +57,9 @@ def run_results_service(
     compare_settings_repository: SimpleNamespace,
 ) -> RunResultsService:
     return RunResultsService(
-        load_test_results_repository,
-        method_results_repository,
-        compare_settings_repository,
+        results=load_test_results_repository,
+        method_results=method_results_repository,
+        compare_settings=compare_settings_repository,
     )
 
 
@@ -68,4 +68,6 @@ def method_results_service(
     method_results_repository: SimpleNamespace,
     compare_settings_repository: SimpleNamespace,
 ) -> MethodResultsService:
-    return MethodResultsService(method_results_repository, compare_settings_repository)
+    return MethodResultsService(
+        results=method_results_repository, compare_settings=compare_settings_repository
+    )

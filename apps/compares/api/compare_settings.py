@@ -21,7 +21,7 @@ async def get_compare_settings_view(
     service_id: int,
     service: ComparisonSettingsServiceDependency,
 ):
-    return await get_or_create_compare_settings(service_id, service=service)
+    return await get_or_create_compare_settings(service_id=service_id, service=service)
 
 
 @compare_settings_router.patch(
@@ -32,4 +32,6 @@ async def update_compare_settings_view(
     request: UpdateCompareSettingsRequest,
     service: ComparisonSettingsServiceDependency,
 ):
-    return await update_compare_settings(service_id, request, service=service)
+    return await update_compare_settings(
+        service_id=service_id, request=request, service=service
+    )

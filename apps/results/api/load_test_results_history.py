@@ -27,7 +27,7 @@ async def get_load_test_results_history_view(
     ],
     service: ResultsHistoryServiceDependency,
 ):
-    return await get_load_test_results_history(query, service=service)
+    return await get_load_test_results_history(query=query, service=service)
 
 
 @load_test_results_history_router.post("")
@@ -35,4 +35,4 @@ async def create_load_test_results_history_view(
     request: CreateLoadTestResultsHistoryRequest,
     service: ResultsHistoryServiceDependency,
 ):
-    return await create_load_test_results_history(request, service=service)
+    return await create_load_test_results_history(request=request, service=service)

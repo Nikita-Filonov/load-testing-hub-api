@@ -69,20 +69,22 @@ async def test_load_result_history_aligns_series_to_shortest_reference(
     }
 
     response = await controller(
-        GetCompareLoadTestResultsHistoryQuery(
+        query=GetCompareLoadTestResultsHistoryQuery(
             loadTestResultId=11, compareWithLoadTestResults=[9]
         ),
-        ComparisonHistoryService(
-            load_test_results_repository,
-            history_repository,
-            SimpleNamespace(),
-            SimpleNamespace(),
+        service=ComparisonHistoryService(
+            runs=load_test_results_repository,
+            run_history=history_repository,
+            methods=SimpleNamespace(),
+            method_history=SimpleNamespace(),
         ),
     )
 
-    history_repository.filter_by_load_test_result_id.assert_awaited_once_with(11)
+    history_repository.filter_by_load_test_result_id.assert_awaited_once_with(
+        load_test_result_id=11
+    )
     history_repository.filter_by_load_test_result_ids_groped.assert_awaited_once_with(
-        [9]
+        load_test_result_ids=[9]
     )
     assert [series.title for series in response.compares] == ["Current", "release-v0"]
     assert [len(series.results) for series in response.compares] == [2, 2]
@@ -123,14 +125,14 @@ async def test_method_history_matches_method_ids_and_uses_short_title(
     }
 
     response = await controller(
-        GetCompareMethodResultsHistoryQuery(
+        query=GetCompareMethodResultsHistoryQuery(
             method="GET /api/tests", loadTestResultId=11, compareWithLoadTestResults=[9]
         ),
-        ComparisonHistoryService(
-            SimpleNamespace(),
-            SimpleNamespace(),
-            method_results_repository,
-            history_repository,
+        service=ComparisonHistoryService(
+            runs=SimpleNamespace(),
+            run_history=SimpleNamespace(),
+            methods=method_results_repository,
+            method_history=history_repository,
         ),
     )
 
@@ -140,7 +142,9 @@ async def test_method_history_matches_method_ids_and_uses_short_title(
     method_results_repository.index_for_runs.assert_awaited_once_with(
         method="GET /api/tests", protocol="http", load_test_result_ids=[9]
     )
-    history_repository.filter_by_method_result_ids_groped.assert_awaited_once_with([20])
+    history_repository.filter_by_method_result_ids_groped.assert_awaited_once_with(
+        method_result_ids=[20]
+    )
     assert [series.title for series in response.compares] == [
         "Current: GET /api/tests",
         "release-v0: GET /api/tests",

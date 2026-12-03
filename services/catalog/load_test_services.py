@@ -13,6 +13,7 @@ from infrastructure.postgres.repositories.services import ServicesRepository
 class LoadTestServiceCatalog:
     def __init__(
         self,
+        *,
         services: ServicesRepository,
         scenarios: ScenariosRepository,
         integrations: IntegrationsRepository,
@@ -26,19 +27,19 @@ class LoadTestServiceCatalog:
         self._load_test_results = load_test_results
 
     async def get(self, service_id: int) -> ServicesModel | None:
-        return await self._services.get_by_id(service_id)
+        return await self._services.get_by_id(service_id=service_id)
 
     async def list(self) -> Sequence[ServicesModel]:
         return await self._services.filter()
 
     async def create(self, fields: dict) -> ServicesModel:
-        return await self._services.create(fields)
+        return await self._services.create(data=fields)
 
     async def update(self, service_id: int, fields: dict) -> ServicesModel | None:
-        return await self._services.update(service_id, fields)
+        return await self._services.update(service_id=service_id, data=fields)
 
     async def delete(self, service_id: int) -> None:
-        await self._services.delete(service_id)
+        await self._services.delete(service_id=service_id)
         await self._scenarios.delete(service_id=service_id)
         await self._integrations.delete(service_id=service_id)
         await self._method_results.delete(service_id=service_id)

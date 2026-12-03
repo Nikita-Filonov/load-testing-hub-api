@@ -34,7 +34,7 @@ def _compare_method_with_run(
     compare_with_method_result: MethodResultsModel,
 ) -> MethodResultCompare:
     return MethodResultCompare.build(
-        BuildMethodResultCompare(
+        params=BuildMethodResultCompare(
             method=method_result.method,
             protocol=method_result.protocol,
             context=CompareSettingsContext.COMPARE_RESULT_WITH_RESULTS,
@@ -65,13 +65,17 @@ def get_single_compare_result_with_results(
         )
         if references:
             method_compares.append(
-                _compare_method_with_run(settings, method_result, references.popleft())
+                _compare_method_with_run(
+                    settings=settings,
+                    method_result=method_result,
+                    compare_with_method_result=references.popleft(),
+                )
             )
 
     return RunComparisonReference(
         method_result_compares=method_compares,
         load_test_result_compare=LoadTestResultCompare.build(
-            BuildBaseCompareParams(
+            params=BuildBaseCompareParams(
                 context=CompareSettingsContext.COMPARE_RESULT_WITH_RESULTS,
                 settings=settings,
                 actual_instance=load_test_result,
@@ -88,7 +92,7 @@ def _compare_method_with_average(
     method_results_averages: MethodResultsAverages,
 ) -> MethodResultCompare:
     return MethodResultCompare.build(
-        BuildMethodResultCompare(
+        params=BuildMethodResultCompare(
             method=method_result.method,
             context=CompareSettingsContext.COMPARE_RESULT_WITH_AVERAGES,
             settings=settings,
@@ -102,6 +106,7 @@ def _compare_method_with_average(
 class RunComparisonService:
     def __init__(
         self,
+        *,
         load_test_results: LoadTestResultsRepository,
         method_results: MethodResultsRepository,
         compare_settings: CompareSettingsRepository,
@@ -113,20 +118,24 @@ class RunComparisonService:
     async def with_runs(
         self, load_test_result_id: int, reference_ids: list[int]
     ) -> tuple[RunComparisonMetrics, list[RunComparisonReference]]:
-        load_test_result = await self._load_test_results.get_by_id(load_test_result_id)
-        references = await self._load_test_results.filter_by_ids(reference_ids)
+        load_test_result = await self._load_test_results.get_by_id(
+            load_test_result_id=load_test_result_id
+        )
+        references = await self._load_test_results.filter_by_ids(ids=reference_ids)
 
         method_results = await self._method_results.filter_by_load_test_result_id(
-            load_test_result_id
+            load_test_result_id=load_test_result_id
         )
         compare_with_method_results = (
             await self._method_results.filter_by_load_test_result_ids_groped(
-                reference_ids
+                load_test_result_ids=reference_ids
             )
         )
 
         compare_settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(load_test_result.service_id)
+            await self._compare_settings.get_or_create(
+                service_id=load_test_result.service_id
+            )
         )
 
         compares = [
@@ -159,7 +168,9 @@ class RunComparisonService:
         start_datetime: datetime,
         end_datetime: datetime,
     ) -> RunComparisonMetrics:
-        load_test_result = await self._load_test_results.get_by_id(load_test_result_id)
+        load_test_result = await self._load_test_results.get_by_id(
+            load_test_result_id=load_test_result_id
+        )
         load_test_result_averages = await self._load_test_results.get_averages(
             service_id=load_test_result.service_id,
             scenario_id=scenario_id,
@@ -168,7 +179,7 @@ class RunComparisonService:
         )
 
         method_results = await self._method_results.filter_by_load_test_result_id(
-            load_test_result_id
+            load_test_result_id=load_test_result_id
         )
         method_results_averages = (
             await self._method_results.get_averages_for_method_results(
@@ -181,7 +192,9 @@ class RunComparisonService:
         )
 
         compare_settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(load_test_result.service_id)
+            await self._compare_settings.get_or_create(
+                service_id=load_test_result.service_id
+            )
         )
 
         return RunComparisonMetrics(
@@ -194,7 +207,7 @@ class RunComparisonService:
                 for method_result in method_results
             ],
             load_test_result_compare=LoadTestResultCompare.build(
-                BuildBaseCompareParams(
+                params=BuildBaseCompareParams(
                     context=CompareSettingsContext.COMPARE_RESULT_WITH_AVERAGES,
                     settings=compare_settings,
                     actual_instance=load_test_result,

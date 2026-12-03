@@ -46,7 +46,7 @@ async def test_service_crud_preserves_details_and_counters(
     }
 
     other = await create_service(
-        api_client, name="Billing", url="https://billing.example.test"
+        client=api_client, name="Billing", url="https://billing.example.test"
     )
     assert response_json(await api_client.delete(f"services/{service_id}")) is None
 
@@ -73,9 +73,9 @@ async def test_scenario_crud_keeps_service_scope_and_removes_its_results(
 ) -> None:
     scenario_id = workload.scenario_id
     other_service = await create_service(
-        api_client, name="Billing", url="https://billing.example.test"
+        client=api_client, name="Billing", url="https://billing.example.test"
     )
-    other = await create_scenario(api_client, other_service["id"])
+    other = await create_scenario(client=api_client, service_id=other_service["id"])
 
     summary = {
         "id": scenario_id,
