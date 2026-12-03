@@ -68,9 +68,11 @@ class BaseCompare(BaseModel):
 
     @classmethod
     def get_metric_keys(cls) -> list[MetricKey]:
-        return MetricKey.to_list(
-            exclude=[MetricKey.NUMBER_OF_USERS, MetricKey.AVERAGE_CONTENT_LENGTH]
-        )
+        return [
+            key
+            for key in MetricKey
+            if key not in (MetricKey.NUMBER_OF_USERS, MetricKey.AVERAGE_CONTENT_LENGTH)
+        ]
 
     @classmethod
     def get_compare_metrics(

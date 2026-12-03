@@ -15,7 +15,6 @@ from services.comparisons.compare import (
 from services.comparisons.configuration import CompareSettings
 from services.comparisons.context import CompareSettingsContext
 from services.comparisons.outcomes import RunComparisonMetrics, RunComparisonReference
-from tools.base.average import get_average
 from tools.schema.metrics.base import MetricKey, MetricsSchema
 from tools.schema.metrics.content_length import ContentLengthSchema
 from tools.schema.metrics.number_of_users import NumberOfUsersSchema
@@ -35,7 +34,7 @@ def _average_expected_metrics(
     averages = {}
     for key in metric_keys:
         values = [getattr(comparison, key.value).expected for comparison in comparisons]
-        averages[key.value] = get_average(items=values)
+        averages[key.value] = sum(values) / len(values) if values else 0.0
 
     return averages
 

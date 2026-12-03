@@ -12,8 +12,7 @@ from tools.schema.metrics.number_of_users import NumberOfUsersSchema
 from tools.schema.metrics.percentiles import PercentilesSchema
 from tools.schema.metrics.requests_per_second import RequestsPerSecondSchema
 from tools.schema.metrics.response_times import ResponseTimesSchema
-from tools.schema.pagination import PaginationResponse
-from tools.schema.query import PaginationQuery, QuerySchema
+from tools.schema.query import QuerySchema
 
 
 class ShortLoadTestResult(DatabaseSchema):
@@ -47,7 +46,9 @@ class LoadTestResult(
 class LoadTestResultDetails(LoadTestResult, PercentilesSchema, ResponseTimesSchema): ...
 
 
-class GetLoadTestResultsQuery(PaginationQuery):
+class GetLoadTestResultsQuery(QuerySchema):
+    limit: int = 50
+    offset: int = 0
     service_id: int = Field(alias="serviceId")
     started_at: datetime | None = Field(default=None, alias="startedAt")
     finished_at: datetime | None = Field(default=None, alias="finishedAt")
@@ -57,7 +58,11 @@ class GetLoadTestResultsQuery(PaginationQuery):
     )
 
 
-class GetLoadTestResultsResponse(PaginationResponse[LoadTestResult]): ...
+class GetLoadTestResultsResponse(BaseModel):
+    items: list[LoadTestResult]
+    total: int
+    limit: int = 10
+    offset: int = 0
 
 
 class GetLoadTestResultDetailsQuery(QuerySchema):

@@ -1,5 +1,4 @@
 from enum import Enum
-from typing import Self
 
 from tools.schema.metrics.number_of_requests import NumberOfRequestsSchema
 from tools.schema.metrics.percentiles import PercentilesSchema
@@ -26,10 +25,6 @@ class MetricKey(Enum):
     RESPONSE_TIME_PERCENTILE_95 = 'response_time_percentile_95'
     RESPONSE_TIME_PERCENTILE_99 = 'response_time_percentile_99'
     RESPONSE_TIME_PERCENTILE_100 = 'response_time_percentile_100'
-
-    @classmethod
-    def to_list(cls, exclude: list[Self] | None = None) -> list[Self]:
-        return [item for item in list(cls) if item not in (exclude or [])]
 
 
 class MetricName(Enum):
