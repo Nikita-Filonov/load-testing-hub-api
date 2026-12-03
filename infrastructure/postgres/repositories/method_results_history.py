@@ -37,7 +37,7 @@ class MethodResultsHistoryRepository(BasePostgresRepository[MethodResultsHistory
         )
         return (await self.session.scalars(statement)).all()
 
-    async def filter_by_method_result_ids_groped(
+    async def group_by_method_result_id(
         self, method_result_ids: list[int]
     ) -> dict[int, Sequence[MethodResultsHistoryModel]]:
         statement = (
@@ -48,8 +48,8 @@ class MethodResultsHistoryRepository(BasePostgresRepository[MethodResultsHistory
         results = (await self.session.scalars(statement)).all()
 
         return {
-            method_result_id: list(results)
-            for method_result_id, results in groupby(
+            method_result_id: list(group)
+            for method_result_id, group in groupby(
                 results, key=lambda r: r.method_result_id
             )
         }

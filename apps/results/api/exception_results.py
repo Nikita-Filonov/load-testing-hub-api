@@ -23,9 +23,7 @@ exception_results_router = APIRouter(
 
 @exception_results_router.get("", response_model=GetExceptionResultsResponse)
 async def get_exception_results_view(
-    query: Annotated[
-        GetExceptionResultsQuery, Depends(GetExceptionResultsQuery.as_query)
-    ],
+    query: Annotated[GetExceptionResultsQuery, Depends()],
     service: ExceptionResultsServiceDependency,
 ):
     return await get_exception_results(query=query, service=service)

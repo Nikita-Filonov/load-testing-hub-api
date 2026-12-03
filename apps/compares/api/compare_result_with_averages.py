@@ -21,10 +21,7 @@ compare_result_with_averages_router = APIRouter(
     "/compare-result-with-averages", response_model=GetCompareResultWithAveragesResponse
 )
 async def get_compare_result_with_averages_view(
-    query: Annotated[
-        GetCompareResultWithAveragesQuery,
-        Depends(GetCompareResultWithAveragesQuery.as_query),
-    ],
+    query: Annotated[GetCompareResultWithAveragesQuery, Depends()],
     service: RunComparisonServiceDependency,
 ):
     return await get_compare_result_with_averages(query=query, service=service)

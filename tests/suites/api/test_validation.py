@@ -12,6 +12,13 @@ pytestmark = pytest.mark.integration
     [
         ("services/not-an-id", {}, ["path", "service_id"], "int_parsing"),
         ("scenarios", {}, ["query", "serviceId"], "missing"),
+        ("scenarios", {"service_id": 1}, ["query", "serviceId"], "missing"),
+        (
+            "methods",
+            {"serviceId": 1, "endDatetime": "2026-09-27T11:00:00Z"},
+            ["query", "startDatetime"],
+            "missing",
+        ),
         (
             "load-test-results",
             {"serviceId": 1, "offset": "many"},

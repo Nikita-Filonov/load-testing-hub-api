@@ -15,9 +15,7 @@ average_analytics_router = APIRouter(
 
 @average_analytics_router.get("", response_model=GetAverageAnalyticsResponse)
 async def get_average_analytics_view(
-    query: Annotated[
-        GetResultsAnalyticsQuery, Depends(GetResultsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetResultsAnalyticsQuery, Depends()],
     service: RunAnalyticsServiceDependency,
 ):
     return await get_average_analytics(query=query, service=service)

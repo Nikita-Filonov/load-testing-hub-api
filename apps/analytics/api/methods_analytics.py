@@ -25,9 +25,7 @@ methods_analytics_router = APIRouter(
     "/number-of-requests", response_model=GetMethodsNumberOfRequestsAnalyticsResponse
 )
 async def get_methods_number_of_requests_analytics_view(
-    query: Annotated[
-        GetMethodsAnalyticsQuery, Depends(GetMethodsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetMethodsAnalyticsQuery, Depends()],
     service: MethodAnalyticsServiceDependency,
 ):
     return await get_methods_number_of_requests_analytics(query=query, service=service)
@@ -37,9 +35,7 @@ async def get_methods_number_of_requests_analytics_view(
     "/requests-per-second", response_model=GetMethodsRequestsPerSecondAnalyticsResponse
 )
 async def get_methods_requests_per_second_analytics_view(
-    query: Annotated[
-        GetMethodsAnalyticsQuery, Depends(GetMethodsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetMethodsAnalyticsQuery, Depends()],
     service: MethodAnalyticsServiceDependency,
 ):
     return await get_methods_requests_per_second_analytics(query=query, service=service)
@@ -49,9 +45,7 @@ async def get_methods_requests_per_second_analytics_view(
     "/response-times", response_model=GetMethodsResponseTimesAnalyticsResponse
 )
 async def get_methods_response_times_analytics_view(
-    query: Annotated[
-        GetMethodsAnalyticsQuery, Depends(GetMethodsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetMethodsAnalyticsQuery, Depends()],
     service: MethodAnalyticsServiceDependency,
 ):
     return await get_methods_response_times_analytics(query=query, service=service)

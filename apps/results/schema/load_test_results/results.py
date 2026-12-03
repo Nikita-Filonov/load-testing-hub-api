@@ -1,7 +1,5 @@
 from datetime import datetime
-from typing import Self
 
-from fastapi import Query
 from pydantic import BaseModel, Field, computed_field
 
 from apps.services.schema.scenarios import Scenario
@@ -41,59 +39,29 @@ class LoadTestResult(
 
     compare: LoadTestResultSummaryCompare | None = None
 
-    @computed_field(alias='duration')
+    @computed_field(alias="duration")
     def duration(self) -> float:
         return (self.finished_at - self.started_at).total_seconds()
 
 
-class LoadTestResultDetails(LoadTestResult, PercentilesSchema, ResponseTimesSchema):
-    ...
+class LoadTestResultDetails(LoadTestResult, PercentilesSchema, ResponseTimesSchema): ...
 
 
 class GetLoadTestResultsQuery(PaginationQuery):
     service_id: int = Field(alias="serviceId")
-    started_at: datetime | None = Field(alias="startedAt")
-    finished_at: datetime | None = Field(alias="finishedAt")
+    started_at: datetime | None = Field(default=None, alias="startedAt")
+    finished_at: datetime | None = Field(default=None, alias="finishedAt")
     scenario_id: int | None = Field(alias="scenarioId", default=None)
-    trigger_ci_project_version: str | None = Field(alias="triggerCIProjectVersion")
-
-    @classmethod
-    async def as_query(
-            cls,
-            limit: int = Query(default=50),
-            offset: int = Query(default=0),
-            service_id: int = Query(alias="serviceId"),
-            started_at: datetime | None = Query(default=None, alias="startedAt"),
-            finished_at: datetime | None = Query(default=None, alias="finishedAt"),
-            scenario_id: int | None = Query(default=None, alias="scenarioId"),
-            trigger_ci_project_version: str | None = Query(
-                default=None, alias="triggerCIProjectVersion"
-            )
-    ) -> Self:
-        return GetLoadTestResultsQuery(
-            limit=limit,
-            offset=offset,
-            service_id=service_id,
-            started_at=started_at,
-            finished_at=finished_at,
-            scenario_id=scenario_id,
-            trigger_ci_project_version=trigger_ci_project_version
-        )
+    trigger_ci_project_version: str | None = Field(
+        default=None, alias="triggerCIProjectVersion"
+    )
 
 
-class GetLoadTestResultsResponse(PaginationResponse[LoadTestResult]):
-    ...
+class GetLoadTestResultsResponse(PaginationResponse[LoadTestResult]): ...
 
 
 class GetLoadTestResultDetailsQuery(QuerySchema):
     scenario_id: int | None = Field(alias="scenarioId", default=None)
-
-    @classmethod
-    async def as_query(
-            cls,
-            scenario_id: int | None = Query(alias="scenarioId", default=None)
-    ) -> Self:
-        return GetLoadTestResultDetailsQuery(scenario_id=scenario_id)
 
 
 class GetLoadTestResultDetailsResponse(BaseModel):
@@ -112,8 +80,7 @@ class CreateLoadTestResultRequest(MetricsSchema, NumberOfUsersSchema):
     load_tests_ci_pipeline_url: str | None = Field(alias="loadTestsCIPipelineUrl")
 
 
-class UpdateLoadTestResultQuery(GetLoadTestResultDetailsQuery):
-    ...
+class UpdateLoadTestResultQuery(GetLoadTestResultDetailsQuery): ...
 
 
 class UpdateLoadTestResultRequest(BaseModel):

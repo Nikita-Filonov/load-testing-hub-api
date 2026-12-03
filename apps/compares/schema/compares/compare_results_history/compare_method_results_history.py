@@ -25,7 +25,7 @@ class GetCompareMethodResultsHistoryQuery(QuerySchema):
             alias="compareWithLoadTestResults"
         ),
     ) -> Self:
-        return GetCompareMethodResultsHistoryQuery(
+        return cls(
             method=method,
             protocol=protocol,
             load_test_result_id=load_test_result_id,

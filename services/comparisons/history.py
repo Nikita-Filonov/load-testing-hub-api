@@ -1,9 +1,11 @@
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from infrastructure.postgres.models import (
     LoadTestResultsHistoryModel,
+    LoadTestResultsModel,
     MethodResultsHistoryModel,
+    MethodResultsModel,
 )
 from infrastructure.postgres.repositories.load_test_results import (
     LoadTestResultsRepository,
@@ -15,7 +17,7 @@ from infrastructure.postgres.repositories.method_results import MethodResultsRep
 from infrastructure.postgres.repositories.method_results_history import (
     MethodResultsHistoryRepository,
 )
-from tools.base.strings import get_short_method
+from tools.protocols import short_method_name
 
 
 @dataclass(frozen=True)
@@ -27,6 +29,22 @@ class HistorySeries:
 def align_history(series: Sequence[HistorySeries]) -> list[HistorySeries]:
     shortest = min((len(item.results) for item in series), default=0)
     return [replace(item, results=item.results[:shortest]) for item in series]
+
+
+def _build_comparison_series(
+    *,
+    current: HistorySeries,
+    references: Mapping[int, LoadTestResultsModel | MethodResultsModel],
+    reference_history: Mapping[
+        int, Sequence[LoadTestResultsHistoryModel | MethodResultsHistoryModel]
+    ],
+) -> list[HistorySeries]:
+    series = [current]
+    for result_id, samples in reference_history.items():
+        title = references[result_id].get_compare_title()
+        series.append(HistorySeries(title=title, results=samples))
+
+    return align_history(series=series)
 
 
 class ComparisonHistoryService:
@@ -46,25 +64,19 @@ class ComparisonHistoryService:
     async def runs(
         self, load_test_result_id: int, reference_ids: list[int]
     ) -> list[HistorySeries]:
-        references = await self._runs.filter_by_ids_groped(ids=reference_ids)
         current = await self._run_history.filter_by_load_test_result_id(
             load_test_result_id=load_test_result_id
         )
-        reference_history = (
-            await self._run_history.filter_by_load_test_result_ids_groped(
-                load_test_result_ids=reference_ids
-            )
+
+        references = await self._runs.index_by_ids(ids=reference_ids)
+        reference_history = await self._run_history.group_by_run_id(
+            load_test_result_ids=reference_ids
         )
-        return align_history(
-            series=[
-                HistorySeries(title="Current", results=current),
-                *[
-                    HistorySeries(
-                        title=references[result_id].get_compare_title(), results=results
-                    )
-                    for result_id, results in reference_history.items()
-                ],
-            ]
+
+        return _build_comparison_series(
+            current=HistorySeries(title="Current", results=current),
+            references=references,
+            reference_history=reference_history,
         )
 
     async def methods(
@@ -79,26 +91,21 @@ class ComparisonHistoryService:
         )
         if result is None:
             return []
+
+        method_name = short_method_name(method=result.method, protocol=result.protocol)
         current = await self._method_history.filter_by_method_result_id(
             method_result_id=result.id
         )
+
         references = await self._methods.index_for_runs(
             method=method, protocol=result.protocol, load_test_result_ids=reference_ids
         )
-        reference_history = (
-            await self._method_history.filter_by_method_result_ids_groped(
-                method_result_ids=list(references)
-            )
+        reference_history = await self._method_history.group_by_method_result_id(
+            method_result_ids=list(references)
         )
-        title = f"Current: {get_short_method(method=result.method, protocol=result.protocol)}"
-        return align_history(
-            series=[
-                HistorySeries(title=title, results=current),
-                *[
-                    HistorySeries(
-                        title=references[result_id].get_compare_title(), results=results
-                    )
-                    for result_id, results in reference_history.items()
-                ],
-            ]
+
+        return _build_comparison_series(
+            current=HistorySeries(title=f"Current: {method_name}", results=current),
+            references=references,
+            reference_history=reference_history,
         )

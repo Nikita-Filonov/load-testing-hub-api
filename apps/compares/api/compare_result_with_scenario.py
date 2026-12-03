@@ -21,10 +21,7 @@ compare_result_with_scenario_router = APIRouter(
     "/compare-result-with-scenario", response_model=GetCompareResultWithScenarioResponse
 )
 async def get_compare_result_with_scenario_view(
-    query: Annotated[
-        GetCompareResultWithScenarioQuery,
-        Depends(GetCompareResultWithScenarioQuery.as_query),
-    ],
+    query: Annotated[GetCompareResultWithScenarioQuery, Depends()],
     service: ScenarioComparisonServiceDependency,
 ):
     return await get_compare_result_with_scenario(query=query, service=service)

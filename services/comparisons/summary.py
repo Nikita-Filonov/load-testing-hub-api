@@ -6,6 +6,7 @@ from infrastructure.postgres.models import (
     MethodResultsModel,
 )
 from services.comparisons.compare import (
+    BaseCompare,
     BuildBaseCompareParams,
     BuildMethodResultCompare,
     LoadTestResultCompare,
@@ -15,7 +16,7 @@ from services.comparisons.configuration import CompareSettings
 from services.comparisons.context import CompareSettingsContext
 from services.comparisons.outcomes import RunComparisonMetrics, RunComparisonReference
 from tools.base.average import get_average
-from tools.schema.metrics.base import MetricsSchema
+from tools.schema.metrics.base import MetricKey, MetricsSchema
 from tools.schema.metrics.content_length import ContentLengthSchema
 from tools.schema.metrics.number_of_users import NumberOfUsersSchema
 
@@ -28,21 +29,25 @@ class LoadTestCompareAveragesSummary(MetricsSchema, NumberOfUsersSchema):
     pass
 
 
-def get_method_result_compare_average_summary(
+def _average_expected_metrics(
+    *, comparisons: Sequence[BaseCompare], metric_keys: Sequence[MetricKey]
+) -> dict[str, float]:
+    averages = {}
+    for key in metric_keys:
+        values = [getattr(comparison, key.value).expected for comparison in comparisons]
+        averages[key.value] = get_average(items=values)
+
+    return averages
+
+
+def _summarize_method(
     method_compares: list[MethodResultCompare],
     settings: CompareSettings,
     method_result: MethodResultsModel,
 ) -> MethodResultCompare:
-    average_summary = MethodResultCompareAverageSummary(
-        **{
-            metric_key.value: get_average(
-                items=[
-                    getattr(compare, metric_key.value).expected
-                    for compare in method_compares
-                ]
-            )
-            for metric_key in MethodResultCompare.get_metric_keys()
-        }
+    averages = _average_expected_metrics(
+        comparisons=method_compares,
+        metric_keys=MethodResultCompare.get_metric_keys(),
     )
 
     return MethodResultCompare.build(
@@ -52,26 +57,19 @@ def get_method_result_compare_average_summary(
             settings=settings,
             protocol=method_result.protocol,
             actual_instance=method_result,
-            expected_instance=average_summary,
+            expected_instance=MethodResultCompareAverageSummary(**averages),
         )
     )
 
 
-def get_load_test_compare_averages_summary(
+def _summarize_run(
     compares: list[RunComparisonReference],
     settings: CompareSettings,
     load_test_result: LoadTestResultsModel,
 ) -> LoadTestResultCompare:
-    average_summary = LoadTestCompareAveragesSummary(
-        **{
-            metric_key.value: get_average(
-                items=[
-                    getattr(compare.load_test_result_compare, metric_key.value).expected
-                    for compare in compares
-                ]
-            )
-            for metric_key in LoadTestResultCompare.get_metric_keys()
-        }
+    averages = _average_expected_metrics(
+        comparisons=[reference.load_test_result_compare for reference in compares],
+        metric_keys=LoadTestResultCompare.get_metric_keys(),
     )
 
     return LoadTestResultCompare.build(
@@ -79,12 +77,12 @@ def get_load_test_compare_averages_summary(
             context=CompareSettingsContext.COMPARE_RESULT_WITH_RESULTS,
             settings=settings,
             actual_instance=load_test_result,
-            expected_instance=average_summary,
+            expected_instance=LoadTestCompareAveragesSummary(**averages),
         )
     )
 
 
-def get_compare_result_with_results_average_summary(
+def summarize_run_comparisons(
     compares: list[RunComparisonReference],
     settings: CompareSettings,
     method_results: Sequence[MethodResultsModel],
@@ -101,7 +99,7 @@ def get_compare_result_with_results_average_summary(
 
     return RunComparisonMetrics(
         method_result_compares=[
-            get_method_result_compare_average_summary(
+            _summarize_method(
                 method_compares=compares_by_method.get(
                     (method_result.method, method_result.protocol), []
                 ),
@@ -110,7 +108,7 @@ def get_compare_result_with_results_average_summary(
             )
             for method_result in method_results
         ],
-        load_test_result_compare=get_load_test_compare_averages_summary(
+        load_test_result_compare=_summarize_run(
             compares=compares, settings=settings, load_test_result=load_test_result
         ),
     )

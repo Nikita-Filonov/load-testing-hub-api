@@ -36,7 +36,7 @@ async def get_scenario_view(
 
 @scenarios_router.get("", response_model=GetScenariosResponse)
 async def get_scenarios_view(
-    query: Annotated[GetScenariosQuery, Depends(GetScenariosQuery.as_query)],
+    query: Annotated[GetScenariosQuery, Depends()],
     service: ScenarioServiceDependency,
 ):
     return await get_scenarios(query=query, service=service)

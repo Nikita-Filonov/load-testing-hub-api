@@ -1,6 +1,3 @@
-from typing import Self
-
-from fastapi import Query
 from pydantic import BaseModel, Field
 
 from apps.integrations.constants.integrations.environment import (
@@ -44,10 +41,6 @@ class UpdateIntegrationRequest(BaseModel):
 
 class GetIntegrationsQuery(QuerySchema):
     service_id: int = Field(alias="serviceId")
-
-    @classmethod
-    async def as_query(cls, service_id: int = Query(alias="serviceId")) -> Self:
-        return GetIntegrationsQuery(service_id=service_id)
 
 
 class GetIntegrationResponse(BaseModel):

@@ -33,9 +33,7 @@ results_analytics_router = APIRouter(
     "/percentiles", response_model=GetPercentilesAnalyticsResponse
 )
 async def get_results_percentiles_analytics_view(
-    query: Annotated[
-        GetResultsAnalyticsQuery, Depends(GetResultsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetResultsAnalyticsQuery, Depends()],
     service: RunAnalyticsServiceDependency,
 ):
     return await get_results_percentiles_analytics(query=query, service=service)
@@ -45,9 +43,7 @@ async def get_results_percentiles_analytics_view(
     "/number-of-requests", response_model=GetNumberOfRequestsAnalyticsResponse
 )
 async def get_results_number_of_requests_analytics_view(
-    query: Annotated[
-        GetResultsAnalyticsQuery, Depends(GetResultsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetResultsAnalyticsQuery, Depends()],
     service: RunAnalyticsServiceDependency,
 ):
     return await get_results_number_of_requests_analytics(query=query, service=service)
@@ -57,9 +53,7 @@ async def get_results_number_of_requests_analytics_view(
     "/requests-per-second", response_model=GetRequestsPerSecondAnalyticsResponse
 )
 async def get_results_requests_per_second_analytics_view(
-    query: Annotated[
-        GetResultsAnalyticsQuery, Depends(GetResultsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetResultsAnalyticsQuery, Depends()],
     service: RunAnalyticsServiceDependency,
 ):
     return await get_results_requests_per_second_analytics(query=query, service=service)
@@ -69,9 +63,7 @@ async def get_results_requests_per_second_analytics_view(
     "/response-times", response_model=GetResponseTimesAnalyticsResponse
 )
 async def get_results_response_times_analytics_view(
-    query: Annotated[
-        GetResultsAnalyticsQuery, Depends(GetResultsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetResultsAnalyticsQuery, Depends()],
     service: RunAnalyticsServiceDependency,
 ):
     return await get_results_response_times_analytics(query=query, service=service)

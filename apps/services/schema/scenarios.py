@@ -1,7 +1,5 @@
 from enum import Enum
-from typing import Self
 
-from fastapi import Query
 from pydantic import BaseModel, Field
 
 from apps.results.schema.ratio_results import RatioResultList
@@ -10,9 +8,9 @@ from tools.schema.query import QuerySchema
 
 
 class ScenarioTag(str, Enum):
-    LEGACY = 'LEGACY'
-    LATEST = 'LATEST'
-    EXPERIMENT = 'EXPERIMENT'
+    LEGACY = "LEGACY"
+    LATEST = "LATEST"
+    EXPERIMENT = "EXPERIMENT"
 
 
 class Scenario(DatabaseSchema):
@@ -32,10 +30,6 @@ class ScenarioDetails(Scenario):
 
 class GetScenariosQuery(QuerySchema):
     service_id: int = Field(alias="serviceId")
-
-    @classmethod
-    async def as_query(cls, service_id: int = Query(alias="serviceId")) -> Self:
-        return GetScenariosQuery(service_id=service_id)
 
 
 class GetScenariosResponse(BaseModel):

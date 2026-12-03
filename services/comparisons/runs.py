@@ -25,7 +25,7 @@ from services.comparisons.compare import (
 from services.comparisons.configuration import CompareSettings
 from services.comparisons.context import CompareSettingsContext
 from services.comparisons.outcomes import RunComparisonMetrics, RunComparisonReference
-from services.comparisons.summary import get_compare_result_with_results_average_summary
+from services.comparisons.summary import summarize_run_comparisons
 
 
 def _compare_method_with_run(
@@ -45,7 +45,7 @@ def _compare_method_with_run(
     )
 
 
-def get_single_compare_result_with_results(
+def compare_run_with_reference(
     settings: CompareSettings,
     method_results: Sequence[MethodResultsModel],
     load_test_result: LoadTestResultsModel,
@@ -126,10 +126,8 @@ class RunComparisonService:
         method_results = await self._method_results.filter_by_load_test_result_id(
             load_test_result_id=load_test_result_id
         )
-        compare_with_method_results = (
-            await self._method_results.filter_by_load_test_result_ids_groped(
-                load_test_result_ids=reference_ids
-            )
+        methods_by_run_id = await self._method_results.group_by_run_id(
+            load_test_result_ids=reference_ids
         )
 
         compare_settings = CompareSettings.model_validate(
@@ -139,27 +137,23 @@ class RunComparisonService:
         )
 
         compares = [
-            get_single_compare_result_with_results(
+            compare_run_with_reference(
                 settings=compare_settings,
                 method_results=method_results,
                 load_test_result=load_test_result,
-                compare_with_method_results=compare_with_method_results.get(
-                    compare_with_load_test_result.id, []
-                ),
-                compare_with_load_test_result=compare_with_load_test_result,
+                compare_with_method_results=methods_by_run_id.get(reference.id, []),
+                compare_with_load_test_result=reference,
             )
-            for compare_with_load_test_result in references
+            for reference in references
         ]
 
-        return (
-            get_compare_result_with_results_average_summary(
-                compares=compares,
-                settings=compare_settings,
-                method_results=method_results,
-                load_test_result=load_test_result,
-            ),
-            compares,
+        summary = summarize_run_comparisons(
+            compares=compares,
+            settings=compare_settings,
+            method_results=method_results,
+            load_test_result=load_test_result,
         )
+        return summary, compares
 
     async def with_averages(
         self,

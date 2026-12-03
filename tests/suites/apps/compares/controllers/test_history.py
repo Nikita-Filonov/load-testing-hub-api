@@ -62,9 +62,9 @@ async def test_load_result_history_aligns_series_to_shortest_reference(
     ]
     history_repository = SimpleNamespace(
         filter_by_load_test_result_id=AsyncMock(return_value=current),
-        filter_by_load_test_result_ids_groped=AsyncMock(return_value={9: reference}),
+        group_by_run_id=AsyncMock(return_value={9: reference}),
     )
-    load_test_results_repository.filter_by_ids_groped.return_value = {
+    load_test_results_repository.index_by_ids.return_value = {
         9: Record(id=9, compare_title="release-v0")
     }
 
@@ -83,7 +83,7 @@ async def test_load_result_history_aligns_series_to_shortest_reference(
     history_repository.filter_by_load_test_result_id.assert_awaited_once_with(
         load_test_result_id=11
     )
-    history_repository.filter_by_load_test_result_ids_groped.assert_awaited_once_with(
+    history_repository.group_by_run_id.assert_awaited_once_with(
         load_test_result_ids=[9]
     )
     assert [series.title for series in response.compares] == ["Current", "release-v0"]
@@ -117,7 +117,7 @@ async def test_method_history_matches_method_ids_and_uses_short_title(
     reference = [record_factory(datetime=START, **{field: 80})]
     history_repository = SimpleNamespace(
         filter_by_method_result_id=AsyncMock(return_value=current),
-        filter_by_method_result_ids_groped=AsyncMock(return_value={20: reference}),
+        group_by_method_result_id=AsyncMock(return_value={20: reference}),
     )
     method_results_repository.get_by_method.return_value = method_result_record
     method_results_repository.index_for_runs.return_value = {
@@ -142,7 +142,7 @@ async def test_method_history_matches_method_ids_and_uses_short_title(
     method_results_repository.index_for_runs.assert_awaited_once_with(
         method="GET /api/tests", protocol="http", load_test_result_ids=[9]
     )
-    history_repository.filter_by_method_result_ids_groped.assert_awaited_once_with(
+    history_repository.group_by_method_result_id.assert_awaited_once_with(
         method_result_ids=[20]
     )
     assert [series.title for series in response.compares] == [

@@ -22,10 +22,7 @@ compare_averages_with_scenario_router = APIRouter(
     response_model=GetCompareAveragesWithScenarioResponse,
 )
 async def get_compare_averages_with_scenario_view(
-    query: Annotated[
-        GetCompareAveragesWithScenarioQuery,
-        Depends(GetCompareAveragesWithScenarioQuery.as_query),
-    ],
+    query: Annotated[GetCompareAveragesWithScenarioQuery, Depends()],
     service: ScenarioComparisonServiceDependency,
 ):
     return await get_compare_averages_with_scenario(query=query, service=service)

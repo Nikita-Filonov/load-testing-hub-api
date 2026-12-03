@@ -1,6 +1,3 @@
-from typing import Self
-
-from fastapi import Query
 from pydantic import BaseModel, Field
 
 from services.results.summary_schema import MethodResultSummaryCompare
@@ -34,23 +31,9 @@ class CreateMethodResult(MetricsSchema, ContentLengthSchema):
 class GetMethodResultsQuery(QuerySchema):
     load_test_result_id: int = Field(alias="loadTestResultId")
 
-    @classmethod
-    async def as_query(
-            cls,
-            load_test_result_id: int = Query(alias="loadTestResultId")
-    ) -> Self:
-        return GetMethodResultsQuery(load_test_result_id=load_test_result_id)
-
 
 class GetMethodResultDetailsQuery(QuerySchema):
     scenario_id: int | None = Field(alias="scenarioId", default=None)
-
-    @classmethod
-    async def as_query(
-            cls,
-            scenario_id: int | None = Query(alias="scenarioId", default=None)
-    ) -> Self:
-        return GetMethodResultDetailsQuery(scenario_id=scenario_id)
 
 
 class GetMethodResultsResponse(BaseModel):

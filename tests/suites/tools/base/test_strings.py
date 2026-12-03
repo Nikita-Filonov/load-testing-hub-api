@@ -1,14 +1,6 @@
-from tools.base.strings import get_short_method, snake_case_to_pascal_case
-from tools.protocols import ProtocolType
+from tools.base.strings import snake_case_to_pascal_case
 
 
-def test_method_names_follow_protocol() -> None:
-    assert (
-        get_short_method(method="/my.Service/Execute", protocol=ProtocolType.GRPC)
-        == "Execute"
-    )
-    assert (
-        get_short_method(method="GET /v1/tests", protocol=ProtocolType.HTTP)
-        == "GET /v1/tests"
-    )
+def test_pascal_case_preserves_existing_single_word_names() -> None:
+    assert snake_case_to_pascal_case("getURL") == "getURL"
     assert snake_case_to_pascal_case("load_test_result") == "LoadTestResult"

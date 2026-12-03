@@ -22,9 +22,7 @@ method_results_history_router = APIRouter(
 
 @method_results_history_router.get("", response_model=GetResultsHistoryResponse)
 async def get_method_results_history_view(
-    query: Annotated[
-        GetMethodResultsHistoryQuery, Depends(GetMethodResultsHistoryQuery.as_query)
-    ],
+    query: Annotated[GetMethodResultsHistoryQuery, Depends()],
     service: ResultsHistoryServiceDependency,
 ):
     return await get_method_results_history(query=query, service=service)

@@ -25,7 +25,7 @@ method_results_router = APIRouter(
 
 @method_results_router.get("", response_model=GetMethodResultsResponse)
 async def get_method_results_view(
-    query: Annotated[GetMethodResultsQuery, Depends(GetMethodResultsQuery.as_query)],
+    query: Annotated[GetMethodResultsQuery, Depends()],
     service: MethodResultsServiceDependency,
 ):
     return await get_method_results(query=query, service=service)
@@ -36,9 +36,7 @@ async def get_method_results_view(
 )
 async def get_method_result_details_view(
     method_result_id: int,
-    query: Annotated[
-        GetMethodResultDetailsQuery, Depends(GetMethodResultDetailsQuery.as_query)
-    ],
+    query: Annotated[GetMethodResultDetailsQuery, Depends()],
     service: MethodResultsServiceDependency,
 ):
     return await get_method_result_details(

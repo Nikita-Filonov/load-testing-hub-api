@@ -1,6 +1,3 @@
-from typing import Self
-
-from fastapi import Query
 from pydantic import BaseModel, Field
 
 from tools.schema.database import DatabaseSchema
@@ -25,15 +22,6 @@ class CreateExceptionResult(BaseModel):
 
 class GetExceptionResultsQuery(QuerySchema):
     load_test_result_id: int = Field(alias="loadTestResultId")
-
-    @classmethod
-    async def as_query(
-            cls,
-            load_test_result_id: int = Query(alias="loadTestResultId")
-    ) -> Self:
-        return GetExceptionResultsQuery(
-            load_test_result_id=load_test_result_id
-        )
 
 
 class GetExceptionResultsResponse(BaseModel):

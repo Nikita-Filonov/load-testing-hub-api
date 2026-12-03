@@ -30,9 +30,7 @@ load_test_results_router = APIRouter(
 
 @load_test_results_router.get("", response_model=GetLoadTestResultsResponse)
 async def get_load_test_results_view(
-    query: Annotated[
-        GetLoadTestResultsQuery, Depends(GetLoadTestResultsQuery.as_query)
-    ],
+    query: Annotated[GetLoadTestResultsQuery, Depends()],
     service: RunResultsServiceDependency,
 ):
     return await get_load_test_results(query=query, service=service)
@@ -43,9 +41,7 @@ async def get_load_test_results_view(
 )
 async def get_load_test_result_details_view(
     load_test_result_id: int,
-    query: Annotated[
-        GetLoadTestResultDetailsQuery, Depends(GetLoadTestResultDetailsQuery.as_query)
-    ],
+    query: Annotated[GetLoadTestResultDetailsQuery, Depends()],
     service: RunResultsServiceDependency,
 ):
     return await get_load_test_result_details(
@@ -67,9 +63,7 @@ async def create_load_test_result_view(
 async def update_load_test_result_view(
     load_test_result_id: int,
     request: UpdateLoadTestResultRequest,
-    query: Annotated[
-        UpdateLoadTestResultQuery, Depends(UpdateLoadTestResultQuery.as_query)
-    ],
+    query: Annotated[UpdateLoadTestResultQuery, Depends()],
     service: RunResultsServiceDependency,
 ):
     return await update_load_test_result(

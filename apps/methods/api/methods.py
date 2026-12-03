@@ -42,7 +42,7 @@ methods_router = APIRouter(prefix=APIRoutes.METHODS, tags=[APIRoutes.METHODS.as_
 
 @methods_router.get("", response_model=GetMethodsResponse)
 async def get_methods_view(
-    query: Annotated[GetMethodsQuery, Depends(GetMethodsQuery.as_query)],
+    query: Annotated[GetMethodsQuery, Depends()],
     service: MethodAnalyticsServiceDependency,
 ):
     return await get_methods(query=query, service=service)
@@ -50,7 +50,7 @@ async def get_methods_view(
 
 @methods_router.get("/short", response_model=GetShortMethodsResponse)
 async def get_short_methods_view(
-    query: Annotated[GetShortMethodsQuery, Depends(GetShortMethodsQuery.as_query)],
+    query: Annotated[GetShortMethodsQuery, Depends()],
     service: MethodAnalyticsServiceDependency,
 ):
     return await get_short_methods(query=query, service=service)
@@ -58,7 +58,7 @@ async def get_short_methods_view(
 
 @methods_router.get("/details", response_model=GetMethodDetailsResponse)
 async def get_method_details_view(
-    query: Annotated[GetMethodDetailsQuery, Depends(GetMethodDetailsQuery.as_query)],
+    query: Annotated[GetMethodDetailsQuery, Depends()],
     service: MethodAnalyticsServiceDependency,
 ):
     return await get_method_details(query=query, service=service)
@@ -68,9 +68,7 @@ async def get_method_details_view(
     "/details-percentiles-analytics", response_model=GetPercentilesAnalyticsResponse
 )
 async def get_method_details_percentiles_analytics_view(
-    query: Annotated[
-        GetMethodDetailsAnalyticsQuery, Depends(GetMethodDetailsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetMethodDetailsAnalyticsQuery, Depends()],
     service: MethodAnalyticsServiceDependency,
 ):
     return await get_method_details_percentiles_analytics(query=query, service=service)
@@ -81,9 +79,7 @@ async def get_method_details_percentiles_analytics_view(
     response_model=GetResponseTimesAnalyticsResponse,
 )
 async def get_method_details_response_times_analytics_view(
-    query: Annotated[
-        GetMethodDetailsAnalyticsQuery, Depends(GetMethodDetailsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetMethodDetailsAnalyticsQuery, Depends()],
     service: MethodAnalyticsServiceDependency,
 ):
     return await get_method_details_response_times_analytics(
@@ -96,9 +92,7 @@ async def get_method_details_response_times_analytics_view(
     response_model=GetNumberOfRequestsAnalyticsResponse,
 )
 async def get_method_details_number_of_requests_analytics_view(
-    query: Annotated[
-        GetMethodDetailsAnalyticsQuery, Depends(GetMethodDetailsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetMethodDetailsAnalyticsQuery, Depends()],
     service: MethodAnalyticsServiceDependency,
 ):
     return await get_method_details_number_of_requests_analytics(
@@ -111,9 +105,7 @@ async def get_method_details_number_of_requests_analytics_view(
     response_model=GetRequestsPerSecondAnalyticsResponse,
 )
 async def get_method_details_requests_per_second_analytics_view(
-    query: Annotated[
-        GetMethodDetailsAnalyticsQuery, Depends(GetMethodDetailsAnalyticsQuery.as_query)
-    ],
+    query: Annotated[GetMethodDetailsAnalyticsQuery, Depends()],
     service: MethodAnalyticsServiceDependency,
 ):
     return await get_method_details_requests_per_second_analytics(

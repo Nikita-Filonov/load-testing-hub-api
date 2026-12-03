@@ -1,7 +1,5 @@
 from datetime import datetime
-from typing import Self
 
-from fastapi import Query
 from pydantic import BaseModel, Field
 
 from tools.protocols import ProtocolType
@@ -16,16 +14,13 @@ class MethodsAnalytics(BaseModel):
     protocol: ProtocolType
 
 
-class MethodsResponseTimesAnalytics(MethodsAnalytics, ResponseTimesSchema):
-    ...
+class MethodsResponseTimesAnalytics(MethodsAnalytics, ResponseTimesSchema): ...
 
 
-class MethodsNumberOfRequestsAnalytics(MethodsAnalytics, NumberOfRequestsSchema):
-    ...
+class MethodsNumberOfRequestsAnalytics(MethodsAnalytics, NumberOfRequestsSchema): ...
 
 
-class MethodsRequestsPerSecondAnalytics(MethodsAnalytics, RequestsPerSecondSchema):
-    ...
+class MethodsRequestsPerSecondAnalytics(MethodsAnalytics, RequestsPerSecondSchema): ...
 
 
 class GetMethodsResponseTimesAnalyticsResponse(BaseModel):
@@ -45,18 +40,3 @@ class GetMethodsAnalyticsQuery(QuerySchema):
     scenario_id: int | None = Field(alias="scenarioId", default=None)
     end_datetime: datetime = Field(alias="endDatetime")
     start_datetime: datetime = Field(alias="startDatetime")
-
-    @classmethod
-    async def as_query(
-            cls,
-            service_id: int = Query(alias="serviceId"),
-            scenario_id: int | None = Query(alias="scenarioId", default=None),
-            end_datetime: datetime = Query(alias="endDatetime"),
-            start_datetime: datetime = Query(alias="startDatetime"),
-    ) -> Self:
-        return GetMethodsAnalyticsQuery(
-            service_id=service_id,
-            scenario_id=scenario_id,
-            end_datetime=end_datetime,
-            start_datetime=start_datetime,
-        )

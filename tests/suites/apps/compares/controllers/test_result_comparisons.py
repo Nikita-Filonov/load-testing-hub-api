@@ -194,7 +194,7 @@ async def test_multi_result_comparison_summarizes_each_metric_across_references(
         method_result_record,
         actual_post,
     ]
-    method_results_repository.filter_by_load_test_result_ids_groped.return_value = {
+    method_results_repository.group_by_run_id.return_value = {
         9: [expected_post_earlier, expected_get_earlier],
         10: [expected_post_later, expected_get_later],
     }

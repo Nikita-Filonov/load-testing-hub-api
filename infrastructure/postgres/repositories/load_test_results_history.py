@@ -39,7 +39,7 @@ class LoadTestResultsHistoryRepository(
         )
         return (await self.session.scalars(statement)).all()
 
-    async def filter_by_load_test_result_ids_groped(
+    async def group_by_run_id(
         self, load_test_result_ids: list[int]
     ) -> dict[int, Sequence[LoadTestResultsHistoryModel]]:
         statement = (
@@ -50,8 +50,8 @@ class LoadTestResultsHistoryRepository(
         results = (await self.session.scalars(statement)).all()
 
         return {
-            load_test_result_id: list(results)
-            for load_test_result_id, results in groupby(
+            load_test_result_id: list(group)
+            for load_test_result_id, group in groupby(
                 results, key=lambda r: r.load_test_result_id
             )
         }

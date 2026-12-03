@@ -1,12 +1,8 @@
 from collections.abc import Callable
 
 from services.comparisons.configuration import CompareSettings
-from services.comparisons.runs import (
-    get_single_compare_result_with_results,
-)
-from services.comparisons.summary import (
-    get_compare_result_with_results_average_summary,
-)
+from services.comparisons.runs import compare_run_with_reference
+from services.comparisons.summary import summarize_run_comparisons
 from tests.fixtures.domain import Record
 
 
@@ -25,7 +21,7 @@ def test_shared_method_keeps_its_reference_after_an_earlier_method_disappears(
         method="POST /refund", protocol="http", requests_per_second=60
     )
 
-    comparison = get_single_compare_result_with_results(
+    comparison = compare_run_with_reference(
         settings=comparison_settings,
         method_results=[checkout, refund],
         load_test_result=load_result_record,
@@ -54,7 +50,7 @@ def test_run_comparison_pairs_each_duplicate_with_one_reference(
         for protocol, rate in (("grpc", 140), ("http", 60), ("http", 80))
     ]
 
-    comparison = get_single_compare_result_with_results(
+    comparison = compare_run_with_reference(
         settings=comparison_settings,
         method_results=actual,
         load_test_result=load_result_record,
@@ -90,7 +86,7 @@ def test_method_summary_uses_only_references_with_the_same_protocol(
         ),
     ]
     comparisons = [
-        get_single_compare_result_with_results(
+        compare_run_with_reference(
             settings=comparison_settings,
             method_results=[current],
             load_test_result=load_result_record,
@@ -99,7 +95,7 @@ def test_method_summary_uses_only_references_with_the_same_protocol(
         )
         for current, reference in references
     ]
-    summary = get_compare_result_with_results_average_summary(
+    summary = summarize_run_comparisons(
         compares=comparisons,
         settings=comparison_settings,
         method_results=[http_method, grpc_method],

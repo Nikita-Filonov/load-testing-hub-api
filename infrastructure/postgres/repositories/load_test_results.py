@@ -163,9 +163,7 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
         )
         return (await self.session.scalars(statement)).all()
 
-    async def filter_by_ids_groped(
-        self, ids: list[int]
-    ) -> dict[int, LoadTestResultsModel]:
+    async def index_by_ids(self, ids: list[int]) -> dict[int, LoadTestResultsModel]:
         statement = (
             select(self.model)
             .where(self.model.id.in_(ids), self.model.status == ModelStatus.ACTIVE)

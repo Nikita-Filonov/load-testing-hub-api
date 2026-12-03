@@ -36,7 +36,7 @@ integrations_router = APIRouter(
 
 @integrations_router.get("", response_model=GetIntegrationsResponse)
 async def get_integrations_view(
-    query: Annotated[GetIntegrationsQuery, Depends(GetIntegrationsQuery.as_query)],
+    query: Annotated[GetIntegrationsQuery, Depends()],
     service: IntegrationServiceDependency,
 ):
     return await get_integrations(query=query, service=service)
@@ -44,7 +44,7 @@ async def get_integrations_view(
 
 @integrations_router.get("/short", response_model=GetShortIntegrationsResponse)
 async def get_short_integrations_view(
-    query: Annotated[GetIntegrationsQuery, Depends(GetIntegrationsQuery.as_query)],
+    query: Annotated[GetIntegrationsQuery, Depends()],
     service: IntegrationServiceDependency,
 ):
     return await get_short_integrations(query=query, service=service)

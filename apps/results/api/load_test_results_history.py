@@ -22,9 +22,7 @@ load_test_results_history_router = APIRouter(
 
 @load_test_results_history_router.get("", response_model=GetResultsHistoryResponse)
 async def get_load_test_results_history_view(
-    query: Annotated[
-        GetLoadTestResultsHistoryQuery, Depends(GetLoadTestResultsHistoryQuery.as_query)
-    ],
+    query: Annotated[GetLoadTestResultsHistoryQuery, Depends()],
     service: ResultsHistoryServiceDependency,
 ):
     return await get_load_test_results_history(query=query, service=service)

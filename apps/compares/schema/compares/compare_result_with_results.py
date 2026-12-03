@@ -44,7 +44,7 @@ class GetCompareResultWithResultsQuery(QuerySchema):
             default=[], alias="compareWithLoadTestResults"
         ),
     ) -> Self:
-        return GetCompareResultWithResultsQuery(
+        return cls(
             load_test_result_id=load_test_result_id,
             compare_with_load_test_results=compare_with_load_test_results,
         )
