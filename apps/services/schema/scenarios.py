@@ -5,8 +5,8 @@ from fastapi import Query
 from pydantic import BaseModel, Field
 
 from apps.results.schema.ratio_results import RatioResultList
-from utils.schema.database import DatabaseSchema
-from utils.schema.query import QuerySchema
+from tools.schema.database import DatabaseSchema
+from tools.schema.query import QuerySchema
 
 
 class ScenarioTag(str, Enum):

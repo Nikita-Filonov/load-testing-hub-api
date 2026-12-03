@@ -1,13 +1,16 @@
-from apps.analytics.schema.average_analytics import GetAverageAnalyticsResponse, AverageAnalytics
+from apps.analytics.schema.average_analytics import (
+    AverageAnalytics,
+    GetAverageAnalyticsResponse,
+)
 from apps.analytics.schema.results_analytics import GetResultsAnalyticsQuery
-from services.postgres.repositories.load_test_results import LoadTestResultsRepository
+from services.analytics.results import RunAnalyticsService
+from services.analytics.scope import AnalyticsPeriod
 
 
 async def get_average_analytics(
-        query: GetResultsAnalyticsQuery,
-        load_test_results_repository: LoadTestResultsRepository
+    query: GetResultsAnalyticsQuery, service: RunAnalyticsService
 ) -> GetAverageAnalyticsResponse:
-    averages = await load_test_results_repository.get_averages(**query.model_dump())
+    averages = await service.get_average(AnalyticsPeriod(**query.model_dump()))
 
     return GetAverageAnalyticsResponse(
         analytics=AverageAnalytics(

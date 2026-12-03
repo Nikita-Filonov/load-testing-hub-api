@@ -2,8 +2,8 @@ from types import SimpleNamespace
 
 from fastapi.testclient import TestClient
 
+from infrastructure.postgres.repositories.services import get_services_repository
 from main import app
-from services.postgres.repositories.services import get_services_repository
 
 
 def test_openapi_and_documentation_are_available(client: TestClient) -> None:
@@ -36,3 +36,18 @@ def test_services_route_serializes_repository_results_without_database(
         ]
     }
     services_repository.filter.assert_awaited_once_with()
+
+
+def test_postgres_pool_is_disposed_when_application_stops(monkeypatch) -> None:
+    from unittest.mock import AsyncMock, Mock
+
+    database = SimpleNamespace(dispose=AsyncMock())
+    create_database = Mock(return_value=database)
+    monkeypatch.setattr("main.create_postgres_database", create_database)
+
+    with TestClient(app):
+        assert app.state.postgres is database
+        database.dispose.assert_not_awaited()
+
+    create_database.assert_called_once()
+    database.dispose.assert_awaited_once()

@@ -4,7 +4,7 @@ from typing import Self
 from fastapi import Query
 from pydantic import Field
 
-from utils.schema.query import QuerySchema
+from tools.schema.query import QuerySchema
 
 
 class GetResultsAnalyticsQuery(QuerySchema):

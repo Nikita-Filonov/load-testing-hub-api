@@ -5,7 +5,7 @@ from httpx2 import AsyncClient
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from services.postgres.models import MethodResultsModel
+from infrastructure.postgres.models import MethodResultsModel
 from tests.fixtures.domain import START
 from tests.fixtures.public_api import (
     HTTP_METHOD,
@@ -197,6 +197,34 @@ async def test_run_comparisons_keep_methods_separate_by_protocol(
         "compare": 0.0,
     }
 
+    short_methods = response_json(
+        await api_client.get(
+            "methods/short",
+            params={
+                "serviceId": workload.service_id,
+                "scenarioId": workload.scenario_id,
+            },
+        )
+    )["methods"]
+    assert [
+        row["protocol"] for row in short_methods if row["method"] == HTTP_METHOD
+    ] == ["http"]
+    all_methods = response_json(
+        await api_client.get("methods", params=workload.period)
+    )["methods"]
+    assert {row["protocol"] for row in all_methods if row["method"] == HTTP_METHOD} == {
+        "http",
+        "grpc",
+    }
+
+    grpc = response_json(
+        await api_client.get(
+            "methods/details",
+            params={**workload.period, "method": HTTP_METHOD, "protocol": "grpc"},
+        )
+    )["details"]
+    assert (grpc["protocol"], grpc["requestsPerSecond"]) == ("grpc", 110)
+
 
 async def test_scenario_comparisons_use_the_same_target_settings(
     api_client: AsyncClient, workload: Workload
@@ -306,4 +334,100 @@ async def test_comparison_history_aligns_the_metric_series_to_the_shorter_run(
     assert [datetime.fromisoformat(row["datetime"]) for row in current["results"]] == [
         histories.current_started_at,
         histories.current_started_at + timedelta(seconds=15),
+    ]
+
+
+async def test_partial_weights_can_be_saved_and_used_in_comparisons(
+    api_client: AsyncClient,
+    workload: Workload,
+) -> None:
+    settings_path = f"compare-settings/{workload.service_id}"
+    original = response_json(await api_client.get(settings_path))["settings"]
+    weights = dict.fromkeys(original["weights"], 0.0)
+    weights["requestsPerSecond"] = 0.5
+    response_json(await api_client.patch(settings_path, json={"weights": weights}))
+
+    body = response_json(
+        await api_client.get(
+            "compares/compare-result-with-results",
+            params={
+                "loadTestResultId": workload.current_id,
+                "compareWithLoadTestResults": workload.previous_id,
+            },
+        )
+    )
+
+    run = body["compares"][0]["loadTestResultCompare"]
+    assert run["requestsPerSecond"]["compare"] == 50
+    assert run["compare"] == 25
+    assert run["explanation"]["formula"] == "(0.5 ⋅ 50.0%) = 25.0%"
+
+
+async def test_method_history_references_use_the_current_method_protocol(
+    api_client: AsyncClient,
+    histories: Workload,
+) -> None:
+    response_json(
+        await api_client.post(
+            "method-results",
+            json={
+                "loadTestResultId": histories.previous_id,
+                "results": [
+                    {
+                        **metrics(rps=500),
+                        "method": HTTP_METHOD,
+                        "protocol": "grpc",
+                        "averageContentLength": 128,
+                        "serviceId": histories.service_id,
+                        "scenarioId": histories.scenario_id,
+                    }
+                ],
+            },
+        )
+    )
+    methods = response_json(
+        await api_client.get(
+            "method-results",
+            params={"loadTestResultId": histories.previous_id},
+        )
+    )["results"]
+    other_protocol_id = next(
+        row["id"]
+        for row in methods
+        if row["method"] == HTTP_METHOD and row["protocol"] == "grpc"
+    )
+    response_json(
+        await api_client.post(
+            "method-results-history",
+            json={
+                "methodResultId": other_protocol_id,
+                "results": [
+                    {
+                        **metrics(rps=500),
+                        "datetime": START.isoformat(),
+                        "numberOfUsers": 10,
+                        "averageContentLength": 128,
+                    }
+                ],
+            },
+        )
+    )
+
+    body = response_json(
+        await api_client.get(
+            "compares/compare-method-results-history-requests-per-second",
+            params={
+                "method": HTTP_METHOD,
+                "loadTestResultId": histories.current_id,
+                "compareWithLoadTestResults": histories.previous_id,
+            },
+        )
+    )
+
+    assert [
+        [point["metrics"]["requestsPerSecond"] for point in series["results"]]
+        for series in body["compares"]
+    ] == [
+        [120, 121],
+        [80, 81],
     ]

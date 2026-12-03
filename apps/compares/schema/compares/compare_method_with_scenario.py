@@ -4,9 +4,9 @@ from typing import Self
 from fastapi import Query
 from pydantic import BaseModel, Field
 
-from apps.compares.schema.compares.compare import MethodResultCompare
 from apps.methods.schema.methods.schema import GetMethodDetailsQuery
-from apps.results.constants.method_results.protocol import ProtocolType
+from services.comparisons.compare import MethodResultCompare
+from tools.protocols import ProtocolType
 
 
 class GetCompareMethodWithScenarioQuery(GetMethodDetailsQuery):

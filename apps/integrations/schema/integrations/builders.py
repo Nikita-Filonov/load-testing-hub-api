@@ -1,7 +1,7 @@
 from pydantic import Field, HttpUrl
 
-from apps.integrations.constants.integrations.system import IntegrationSystemType
-from utils.schema.database import DatabaseSchema
+from services.integrations.system import IntegrationSystemType
+from tools.schema.database import DatabaseSchema
 
 
 class BuildIntegrationURLRequest(DatabaseSchema):

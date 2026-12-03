@@ -4,18 +4,18 @@ from typing import Self
 from fastapi import Query
 from pydantic import BaseModel, Field, computed_field
 
-from apps.results.schema.load_test_results.compares import LoadTestResultSummaryCompare
 from apps.services.schema.scenarios import Scenario
 from apps.services.schema.services import ShortService
-from utils.schema.database import DatabaseSchema
-from utils.schema.metrics.base import MetricsSchema
-from utils.schema.metrics.number_of_requests import NumberOfRequestsSchema
-from utils.schema.metrics.number_of_users import NumberOfUsersSchema
-from utils.schema.metrics.percentiles import PercentilesSchema
-from utils.schema.metrics.requests_per_second import RequestsPerSecondSchema
-from utils.schema.metrics.response_times import ResponseTimesSchema
-from utils.schema.pagination import PaginationResponse
-from utils.schema.query import PaginationQuery, QuerySchema
+from services.results.summary_schema import LoadTestResultSummaryCompare
+from tools.schema.database import DatabaseSchema
+from tools.schema.metrics.base import MetricsSchema
+from tools.schema.metrics.number_of_requests import NumberOfRequestsSchema
+from tools.schema.metrics.number_of_users import NumberOfUsersSchema
+from tools.schema.metrics.percentiles import PercentilesSchema
+from tools.schema.metrics.requests_per_second import RequestsPerSecondSchema
+from tools.schema.metrics.response_times import ResponseTimesSchema
+from tools.schema.pagination import PaginationResponse
+from tools.schema.query import PaginationQuery, QuerySchema
 
 
 class ShortLoadTestResult(DatabaseSchema):

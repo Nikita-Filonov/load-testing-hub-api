@@ -23,15 +23,22 @@ from apps.compares.schema.compares.compare_results_history.compare_load_test_res
 from apps.compares.schema.compares.compare_results_history.compare_method_results_history import (
     GetCompareMethodResultsHistoryQuery,
 )
+from services.comparisons.history import ComparisonHistoryService
 from tests.fixtures.domain import START, Record
 
 
 @pytest.mark.parametrize(
     ("controller", "field"),
     [
-        (get_compare_load_test_results_history_number_of_requests, "number_of_requests"),
+        (
+            get_compare_load_test_results_history_number_of_requests,
+            "number_of_requests",
+        ),
         (get_compare_load_test_results_history_number_of_users, "number_of_users"),
-        (get_compare_load_test_results_history_requests_per_second, "requests_per_second"),
+        (
+            get_compare_load_test_results_history_requests_per_second,
+            "requests_per_second",
+        ),
         (get_compare_load_test_results_history_response_times, "average_response_time"),
     ],
 )
@@ -41,10 +48,18 @@ async def test_load_result_history_aligns_series_to_shortest_reference(
     record_factory: Callable[..., Record],
     load_test_results_repository: SimpleNamespace,
 ) -> None:
-    current = [record_factory(datetime=START + timedelta(minutes=minute), **{field: 100 + minute})
-               for minute in (0, 1, 2)]
-    reference = [record_factory(datetime=START + timedelta(minutes=minute), **{field: 80 + minute})
-                 for minute in (0, 1)]
+    current = [
+        record_factory(
+            datetime=START + timedelta(minutes=minute), **{field: 100 + minute}
+        )
+        for minute in (0, 1, 2)
+    ]
+    reference = [
+        record_factory(
+            datetime=START + timedelta(minutes=minute), **{field: 80 + minute}
+        )
+        for minute in (0, 1)
+    ]
     history_repository = SimpleNamespace(
         filter_by_load_test_result_id=AsyncMock(return_value=current),
         filter_by_load_test_result_ids_groped=AsyncMock(return_value={9: reference}),
@@ -54,12 +69,21 @@ async def test_load_result_history_aligns_series_to_shortest_reference(
     }
 
     response = await controller(
-        GetCompareLoadTestResultsHistoryQuery(loadTestResultId=11, compareWithLoadTestResults=[9]),
-        load_test_results_repository, history_repository,
+        GetCompareLoadTestResultsHistoryQuery(
+            loadTestResultId=11, compareWithLoadTestResults=[9]
+        ),
+        ComparisonHistoryService(
+            load_test_results_repository,
+            history_repository,
+            SimpleNamespace(),
+            SimpleNamespace(),
+        ),
     )
 
     history_repository.filter_by_load_test_result_id.assert_awaited_once_with(11)
-    history_repository.filter_by_load_test_result_ids_groped.assert_awaited_once_with([9])
+    history_repository.filter_by_load_test_result_ids_groped.assert_awaited_once_with(
+        [9]
+    )
     assert [series.title for series in response.compares] == ["Current", "release-v0"]
     assert [len(series.results) for series in response.compares] == [2, 2]
     assert getattr(response.compares[0].results[0].metrics, field) == 100
@@ -82,15 +106,19 @@ async def test_method_history_matches_method_ids_and_uses_short_title(
     method_result_record: Record,
     method_results_repository: SimpleNamespace,
 ) -> None:
-    current = [record_factory(datetime=START + timedelta(minutes=minute), **{field: 100 + minute})
-               for minute in (0, 1, 2)]
+    current = [
+        record_factory(
+            datetime=START + timedelta(minutes=minute), **{field: 100 + minute}
+        )
+        for minute in (0, 1, 2)
+    ]
     reference = [record_factory(datetime=START, **{field: 80})]
     history_repository = SimpleNamespace(
         filter_by_method_result_id=AsyncMock(return_value=current),
         filter_by_method_result_ids_groped=AsyncMock(return_value={20: reference}),
     )
     method_results_repository.get_by_method.return_value = method_result_record
-    method_results_repository.filter_groped_by_id.return_value = {
+    method_results_repository.index_for_runs.return_value = {
         20: Record(id=20, compare_title="release-v0: GET /api/tests")
     }
 
@@ -98,18 +126,24 @@ async def test_method_history_matches_method_ids_and_uses_short_title(
         GetCompareMethodResultsHistoryQuery(
             method="GET /api/tests", loadTestResultId=11, compareWithLoadTestResults=[9]
         ),
-        method_results_repository, history_repository,
+        ComparisonHistoryService(
+            SimpleNamespace(),
+            SimpleNamespace(),
+            method_results_repository,
+            history_repository,
+        ),
     )
 
     method_results_repository.get_by_method.assert_awaited_once_with(
         method="GET /api/tests", load_test_result_id=11
     )
-    method_results_repository.filter_groped_by_id.assert_awaited_once_with(
-        method="GET /api/tests", load_test_result_ids=[9]
+    method_results_repository.index_for_runs.assert_awaited_once_with(
+        method="GET /api/tests", protocol="http", load_test_result_ids=[9]
     )
     history_repository.filter_by_method_result_ids_groped.assert_awaited_once_with([20])
     assert [series.title for series in response.compares] == [
-        "Current: GET /api/tests", "release-v0: GET /api/tests"
+        "Current: GET /api/tests",
+        "release-v0: GET /api/tests",
     ]
     assert [len(series.results) for series in response.compares] == [1, 1]
     assert getattr(response.compares[0].results[0].metrics, field) == 100

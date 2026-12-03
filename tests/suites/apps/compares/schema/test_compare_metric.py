@@ -1,11 +1,11 @@
 import pytest
 
-from apps.compares.schema.compares.compare_metric import (
+from services.comparisons.compare_metric import (
     MAP_METRIC_KEY_TO_COMPARE_PERCENT_DIRECTION,
     CompareMetric,
 )
-from utils.base.compare import ComparePercentDirection
-from utils.schema.metrics.base import MetricKey
+from services.comparisons.scoring import ComparePercentDirection
+from tools.schema.metrics.base import MetricKey
 
 
 def test_metric_directions_cover_all_metrics() -> None:

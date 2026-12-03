@@ -1,60 +1,65 @@
-from apps.integrations.schema.integrations.controllers import GetIntegrationResponse, Integration, GetIntegrationsQuery, \
-    GetIntegrationsResponse, CreateIntegrationRequest, UpdateIntegrationRequest, GetShortIntegrationsResponse, \
-    ShortIntegration
-from services.postgres.repositories.integrations import IntegrationsRepository
+from apps.integrations.schema.integrations.controllers import (
+    CreateIntegrationRequest,
+    GetIntegrationResponse,
+    GetIntegrationsQuery,
+    GetIntegrationsResponse,
+    GetShortIntegrationsResponse,
+    Integration,
+    ShortIntegration,
+    UpdateIntegrationRequest,
+)
+from services.integrations.service import IntegrationService
 
 
 async def get_integration(
-        integration_id: int,
-        integrations_repository: IntegrationsRepository
+    integration_id: int, service: IntegrationService
 ) -> GetIntegrationResponse:
-    integration = await integrations_repository.get_by_id(integration_id)
+    integration = await service.get(integration_id)
 
     return GetIntegrationResponse(integration=Integration.model_validate(integration))
 
 
 async def get_integrations(
-        query: GetIntegrationsQuery,
-        integrations_repository: IntegrationsRepository
+    query: GetIntegrationsQuery, service: IntegrationService
 ) -> GetIntegrationsResponse:
-    integrations = await integrations_repository.filter(service_id=query.service_id)
+    integrations = await service.list(service_id=query.service_id)
 
     return GetIntegrationsResponse(
-        integrations=[Integration.model_validate(integration) for integration in integrations]
+        integrations=[
+            Integration.model_validate(integration) for integration in integrations
+        ]
     )
 
 
 async def get_short_integrations(
-        query: GetIntegrationsQuery,
-        integrations_repository: IntegrationsRepository
+    query: GetIntegrationsQuery, service: IntegrationService
 ) -> GetShortIntegrationsResponse:
-    integrations = await integrations_repository.filter(service_id=query.service_id)
+    integrations = await service.list(service_id=query.service_id)
 
     return GetShortIntegrationsResponse(
-        integrations=[ShortIntegration.model_validate(integration) for integration in integrations]
+        integrations=[
+            ShortIntegration.model_validate(integration) for integration in integrations
+        ]
     )
 
 
 async def create_integration(
-        request: CreateIntegrationRequest,
-        integrations_repository: IntegrationsRepository
+    request: CreateIntegrationRequest, service: IntegrationService
 ) -> GetIntegrationResponse:
-    integration = await integrations_repository.create(request.model_dump(mode='json'))
+    integration = await service.create(request.model_dump(mode="json"))
 
     return GetIntegrationResponse(integration=Integration.model_validate(integration))
 
 
 async def update_integration(
-        integration_id: int,
-        request: UpdateIntegrationRequest,
-        integrations_repository: IntegrationsRepository
+    integration_id: int, request: UpdateIntegrationRequest, service: IntegrationService
 ):
-    integration = await integrations_repository.update(
-        integration_id, request.model_dump(mode='json', exclude_unset=True)
+    integration = await service.update(
+        integration_id, request.model_dump(mode="json", exclude_unset=True)
     )
 
     return GetIntegrationResponse(integration=Integration.model_validate(integration))
 
 
-async def delete_integration(integration_id: int, integrations_repository: IntegrationsRepository):
-    await integrations_repository.delete(integration_id=integration_id)
+async def delete_integration(integration_id: int, service: IntegrationService):
+    await service.delete(integration_id=integration_id)

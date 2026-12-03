@@ -1,6 +1,6 @@
-from pydantic import BaseModel, HttpUrl, Field
+from pydantic import BaseModel, Field, HttpUrl
 
-from utils.schema.database import DatabaseSchema
+from tools.schema.database import DatabaseSchema
 
 
 class ShortService(DatabaseSchema):

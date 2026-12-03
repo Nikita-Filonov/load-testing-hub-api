@@ -2,20 +2,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from apps.compares.constants.compare_settings.context import CompareSettingsContext
-from apps.compares.schema.compare_settings import (
-    CompareSettings,
-    CompareSettingsWeights,
-)
-from apps.compares.schema.compares.compare import (
+from services.comparisons.compare import (
     BaseCompare,
     BuildBaseCompareParams,
     BuildMethodResultCompare,
     LoadTestResultCompare,
     MethodResultCompare,
 )
-from apps.results.constants.method_results.protocol import ProtocolType
-from utils.schema.metrics.base import MetricName
+from services.comparisons.configuration import (
+    CompareSettings,
+    CompareSettingsWeights,
+)
+from services.comparisons.context import CompareSettingsContext
+from tools.protocols import ProtocolType
+from tools.schema.metrics.base import MetricName
 
 
 def score(
@@ -155,12 +155,29 @@ def test_run_and_method_scores_use_their_own_extra_metric(
     ]
 
 
-def test_weights_below_one_pass_schema_validation_but_cannot_be_scored(
+def test_accepted_partial_weights_keep_the_configured_contributions(
     comparison_settings: CompareSettings,
 ) -> None:
     weights = comparison_settings.weights.model_dump()
     weights["requests_per_second"] = 0.4
     comparison_settings.weights = CompareSettingsWeights.model_validate(weights)
 
-    with pytest.raises(ValueError, match="Sum of metrics weight"):
-        _ = score(comparison_settings).compare
+    comparison = score(comparison_settings)
+
+    assert comparison.compare == -21
+    assert comparison.explanation.formula == "(0.4 ⋅ 10.0%) + (0.5 ⋅ -50.0%) = -21.0%"
+
+
+def test_no_applicable_weights_produces_a_neutral_score(
+    comparison_settings: CompareSettings,
+) -> None:
+    weights = dict.fromkeys(CompareSettingsWeights.model_fields, 0.0)
+    comparison_settings.weights = CompareSettingsWeights.model_validate(
+        {**weights, "number_of_users": 1}
+    )
+
+    comparison = score(comparison_settings)
+
+    assert comparison.compare == 0
+    assert comparison.explanation.explanations == []
+    assert comparison.explanation.formula == "0.0%"

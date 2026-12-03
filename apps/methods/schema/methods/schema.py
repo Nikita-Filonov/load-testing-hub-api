@@ -4,14 +4,14 @@ from typing import Self
 from fastapi import Query
 from pydantic import BaseModel, Field
 
-from apps.results.constants.method_results.protocol import ProtocolType
-from utils.schema.database import DatabaseSchema
-from utils.schema.metrics.content_length import ContentLengthSchema
-from utils.schema.metrics.number_of_requests import NumberOfRequestsSchema
-from utils.schema.metrics.percentiles import PercentilesSchema
-from utils.schema.metrics.requests_per_second import RequestsPerSecondSchema
-from utils.schema.metrics.response_times import ResponseTimesSchema
-from utils.schema.query import QuerySchema
+from tools.protocols import ProtocolType
+from tools.schema.database import DatabaseSchema
+from tools.schema.metrics.content_length import ContentLengthSchema
+from tools.schema.metrics.number_of_requests import NumberOfRequestsSchema
+from tools.schema.metrics.percentiles import PercentilesSchema
+from tools.schema.metrics.requests_per_second import RequestsPerSecondSchema
+from tools.schema.metrics.response_times import ResponseTimesSchema
+from tools.schema.query import QuerySchema
 
 
 class ShortMethod(DatabaseSchema):

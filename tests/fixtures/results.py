@@ -4,6 +4,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from services.results.methods import MethodResultsService
+from services.results.runs import RunResultsService
+
 
 @pytest.fixture
 def load_test_result() -> SimpleNamespace:
@@ -41,7 +44,28 @@ def method_results_repository() -> SimpleNamespace:
         filter_with_distinct_by_method=AsyncMock(),
         filter_by_load_test_result_id=AsyncMock(),
         filter_by_load_test_result_ids_groped=AsyncMock(),
-        filter_groped_by_id=AsyncMock(),
+        index_for_runs=AsyncMock(),
         create_multiple=AsyncMock(),
         delete=AsyncMock(),
     )
+
+
+@pytest.fixture
+def run_results_service(
+    load_test_results_repository: SimpleNamespace,
+    method_results_repository: SimpleNamespace,
+    compare_settings_repository: SimpleNamespace,
+) -> RunResultsService:
+    return RunResultsService(
+        load_test_results_repository,
+        method_results_repository,
+        compare_settings_repository,
+    )
+
+
+@pytest.fixture
+def method_results_service(
+    method_results_repository: SimpleNamespace,
+    compare_settings_repository: SimpleNamespace,
+) -> MethodResultsService:
+    return MethodResultsService(method_results_repository, compare_settings_repository)

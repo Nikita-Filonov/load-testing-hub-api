@@ -1,0 +1,58 @@
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from infrastructure.postgres.models import MethodResultsModel
+from infrastructure.postgres.repositories.compare_settings import (
+    CompareSettingsRepository,
+)
+from infrastructure.postgres.repositories.method_results import MethodResultsRepository
+from services.comparisons.configuration import CompareSettings
+from services.results.summaries import get_method_result_summary_compare
+from services.results.summary_schema import MethodResultSummaryCompare
+
+
+@dataclass(frozen=True)
+class MethodWithComparison:
+    result: MethodResultsModel
+    compare: MethodResultSummaryCompare
+
+
+class MethodResultsService:
+    def __init__(
+        self,
+        results: MethodResultsRepository,
+        compare_settings: CompareSettingsRepository,
+    ):
+        self._results = results
+        self._compare_settings = compare_settings
+
+    async def list_for_run(
+        self, load_test_result_id: int
+    ) -> Sequence[MethodResultsModel]:
+        return await self._results.filter_by_load_test_result_id(load_test_result_id)
+
+    async def create(
+        self, load_test_result_id: int, rows: list[dict]
+    ) -> Sequence[MethodResultsModel]:
+        await self._results.create_multiple(
+            [{**row, "load_test_result_id": load_test_result_id} for row in rows]
+        )
+        return await self.list_for_run(load_test_result_id)
+
+    async def get(
+        self, result_id: int, scenario_id: int | None
+    ) -> MethodWithComparison:
+        result = await self._results.get_by_id(result_id)
+        scope = dict(
+            method=result.method,
+            protocol=result.protocol,
+            service_id=result.service_id,
+            scenario_id=scenario_id,
+        )
+        previous = await self._results.get_previous(method_result_id=result_id, **scope)
+        settings = CompareSettings.model_validate(await self._compare_settings.get_or_create(result.service_id))
+        averages = await self._results.get_averages(**scope)
+        compare = get_method_result_summary_compare(
+            result, previous, settings, averages
+        )
+        return MethodWithComparison(result=result, compare=compare)

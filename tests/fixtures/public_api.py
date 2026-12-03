@@ -7,8 +7,7 @@ from httpx2 import AsyncClient, Response
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from services.postgres.models import LoadTestResultsModel, MethodResultsModel
-
+from infrastructure.postgres.models import LoadTestResultsModel, MethodResultsModel
 from tests.fixtures.domain import START
 
 INGESTED_AT = START + timedelta(days=7)

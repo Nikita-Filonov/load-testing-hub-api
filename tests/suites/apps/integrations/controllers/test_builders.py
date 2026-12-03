@@ -2,11 +2,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from apps.integrations.constants.integrations.system import IntegrationSystemType
 from apps.integrations.controllers.integrations.builders import build_integration_url
 from apps.integrations.schema.integrations.builders import BuildIntegrationURLRequest
 from config import Settings
-from services.postgres.models.integrations import IntegrationsModel
+from infrastructure.postgres.models.integrations import IntegrationsModel
+from services.integrations.system import IntegrationSystemType
+from services.integrations.url_builder import IntegrationURLService
 
 
 @pytest.mark.parametrize(
@@ -22,7 +23,11 @@ from services.postgres.models.integrations import IntegrationsModel
             "{base_url}/app?from={from_time}&to={to_time}",
             "https://grafana.example.com/app?from=1790503200000&to=1790503500000",
         ),
-        (IntegrationSystemType.KUBERNETES, "{base_url}/app", "https://kubernetes.example.com/app"),
+        (
+            IntegrationSystemType.KUBERNETES,
+            "{base_url}/app",
+            "https://kubernetes.example.com/app",
+        ),
     ],
 )
 async def test_integration_url_uses_system_specific_time_format(
@@ -35,13 +40,15 @@ async def test_integration_url_uses_system_specific_time_format(
     load_test_results_repository: SimpleNamespace,
 ) -> None:
     integration_model.url_template = template
-    request = BuildIntegrationURLRequest(systemType=system_type, integrationId=4, loadTestResultId=11)
+    request = BuildIntegrationURLRequest(
+        systemType=system_type, integrationId=4, loadTestResultId=11
+    )
 
     response = await build_integration_url(
         request,
-        integration_settings,
-        integrations_repository,
-        load_test_results_repository,
+        IntegrationURLService(
+            integration_settings, integrations_repository, load_test_results_repository
+        ),
     )
 
     assert str(response.integration_url) == expected

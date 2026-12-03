@@ -10,7 +10,7 @@ from typing import Sequence, Union
 import sqlalchemy as sa
 from alembic import op
 
-from services.postgres.models.base.status import ModelStatus
+from infrastructure.postgres.models.base.status import ModelStatus
 
 # revision identifiers, used by Alembic.
 revision: str = '27e02fcc2723'

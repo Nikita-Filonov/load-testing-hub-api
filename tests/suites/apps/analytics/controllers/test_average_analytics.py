@@ -4,7 +4,10 @@ import pytest
 
 from apps.analytics.controllers.average_analytics import get_average_analytics
 from apps.analytics.schema.results_analytics import GetResultsAnalyticsQuery
-from services.postgres.repositories.load_test_results import LoadTestResultsAverages
+from infrastructure.postgres.repositories.load_test_results import (
+    LoadTestResultsAverages,
+)
+from services.analytics.results import RunAnalyticsService
 from tests.fixtures.domain import END, START
 
 
@@ -55,7 +58,9 @@ async def test_average_analytics_maps_sql_values_for_the_requested_scope(
         serviceId=7, scenarioId=12, startDatetime=START, endDatetime=END
     )
 
-    response = await get_average_analytics(query, load_test_results_repository)
+    response = await get_average_analytics(
+        query, RunAnalyticsService(load_test_results_repository)
+    )
 
     load_test_results_repository.get_averages.assert_awaited_once_with(
         service_id=7, scenario_id=12, start_datetime=START, end_datetime=END

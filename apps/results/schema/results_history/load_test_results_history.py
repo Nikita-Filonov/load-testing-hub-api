@@ -4,7 +4,7 @@ from fastapi import Query
 from pydantic import Field
 
 from apps.results.schema.results_history.base import CreateResultsHistoryRequest
-from utils.schema.query import QuerySchema
+from tools.schema.query import QuerySchema
 
 
 class GetLoadTestResultsHistoryQuery(QuerySchema):

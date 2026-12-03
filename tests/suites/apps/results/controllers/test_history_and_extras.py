@@ -18,7 +18,10 @@ from apps.results.controllers.method_results_history import (
     get_method_results_history,
 )
 from apps.results.controllers.ratio_results import create_ratio_result, get_ratio_result
-from apps.results.schema.exception_results import CreateExceptionResultsRequest, GetExceptionResultsQuery
+from apps.results.schema.exception_results import (
+    CreateExceptionResultsRequest,
+    GetExceptionResultsQuery,
+)
 from apps.results.schema.ratio_results import CreateRatioResultRequest
 from apps.results.schema.results_history.base import ResultsHistory
 from apps.results.schema.results_history.load_test_results_history import (
@@ -29,6 +32,9 @@ from apps.results.schema.results_history.method_results_history import (
     CreateMethodResultsHistoryRequest,
     GetMethodResultsHistoryQuery,
 )
+from services.results.exceptions import ExceptionResultsService
+from services.results.history import ResultsHistoryService
+from services.results.ratios import RatioResultsService
 from tests.fixtures.domain import START, Record, metric_values
 
 
@@ -43,24 +49,27 @@ async def test_result_history_read_and_write_preserves_parent_and_metrics(
         filter_by_method_result_id=AsyncMock(return_value=[history]),
         create_multiple=AsyncMock(),
     )
+    service = ResultsHistoryService(repository, repository)
     if kind == "load":
         response = await get_load_test_results_history(
-            GetLoadTestResultsHistoryQuery(loadTestResultId=11), repository
+            GetLoadTestResultsHistoryQuery(loadTestResultId=11), service
         )
         request = CreateLoadTestResultsHistoryRequest(
-            loadTestResultId=11, results=[ResultsHistory(datetime=START, **metric_values())]
+            loadTestResultId=11,
+            results=[ResultsHistory(datetime=START, **metric_values())],
         )
-        await create_load_test_results_history(request, repository)
+        await create_load_test_results_history(request, service)
         repository.filter_by_load_test_result_id.assert_awaited_once_with(11)
         parent_field = "load_test_result_id"
     else:
         response = await get_method_results_history(
-            GetMethodResultsHistoryQuery(methodResultId=21), repository
+            GetMethodResultsHistoryQuery(methodResultId=21), service
         )
         request = CreateMethodResultsHistoryRequest(
-            methodResultId=21, results=[ResultsHistory(datetime=START, **metric_values())]
+            methodResultId=21,
+            results=[ResultsHistory(datetime=START, **metric_values())],
         )
-        await create_method_results_history(request, repository)
+        await create_method_results_history(request, service)
         repository.filter_by_method_result_id.assert_awaited_once_with(21)
         parent_field = "method_result_id"
 
@@ -72,7 +81,9 @@ async def test_result_history_read_and_write_preserves_parent_and_metrics(
 
 
 async def test_exception_results_list_details_and_bulk_create() -> None:
-    record = Record(id=31, message="Timeout", details="After 30s", number_of_exceptions=4)
+    record = Record(
+        id=31, message="Timeout", details="After 30s", number_of_exceptions=4
+    )
     repository = SimpleNamespace(
         filter_by_load_test_result_id=AsyncMock(return_value=[record]),
         get_by_id=AsyncMock(return_value=record),
@@ -80,12 +91,17 @@ async def test_exception_results_list_details_and_bulk_create() -> None:
     )
     request = CreateExceptionResultsRequest(
         loadTestResultId=11,
-        results=[{"message": "Timeout", "details": "After 30s", "numberOfExceptions": 4}],
+        results=[
+            {"message": "Timeout", "details": "After 30s", "numberOfExceptions": 4}
+        ],
     )
 
-    listed = await get_exception_results(GetExceptionResultsQuery(loadTestResultId=11), repository)
-    detailed = await get_exception_result_details(31, repository)
-    await create_exception_results(request, repository)
+    service = ExceptionResultsService(repository)
+    listed = await get_exception_results(
+        GetExceptionResultsQuery(loadTestResultId=11), service
+    )
+    detailed = await get_exception_result_details(31, service)
+    await create_exception_results(request, service)
 
     repository.filter_by_load_test_result_id.assert_awaited_once_with(11)
     repository.get_by_id.assert_awaited_once_with(31)
@@ -95,19 +111,22 @@ async def test_exception_results_list_details_and_bulk_create() -> None:
 
 
 async def test_ratio_result_handles_absent_result_and_serializes_new_result() -> None:
-    repository = SimpleNamespace(get_by_load_test_result_id=AsyncMock(return_value=None), create=AsyncMock())
+    repository = SimpleNamespace(
+        get_by_load_test_result_id=AsyncMock(return_value=None), create=AsyncMock()
+    )
 
-    missing = await get_ratio_result(11, repository)
+    service = RatioResultsService(repository)
+    missing = await get_ratio_result(11, service)
     request = CreateRatioResultRequest(
         loadTestResultId=11,
         ratioTotal=[{"name": "read_task", "ratio": 0.7, "tasks": []}],
         ratioPerClass=[],
     )
-    await create_ratio_result(request, repository)
+    await create_ratio_result(request, service)
     repository.get_by_load_test_result_id.return_value = Record(
         ratio_total=request.ratio_total, ratio_per_class=request.ratio_per_class
     )
-    found = await get_ratio_result(11, repository)
+    found = await get_ratio_result(11, service)
 
     assert missing.ratio_total.root == []
     assert found.ratio_total.root[0].name == "ReadTask"

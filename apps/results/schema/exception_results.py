@@ -3,8 +3,8 @@ from typing import Self
 from fastapi import Query
 from pydantic import BaseModel, Field
 
-from utils.schema.database import DatabaseSchema
-from utils.schema.query import QuerySchema
+from tools.schema.database import DatabaseSchema
+from tools.schema.query import QuerySchema
 
 
 class ExceptionResult(DatabaseSchema):

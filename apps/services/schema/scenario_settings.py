@@ -1,19 +1,10 @@
-from pydantic import Field, BaseModel
+from pydantic import BaseModel, Field
 
-from apps.results.constants.method_results.protocol import ProtocolType
-from utils.schema.database import DatabaseSchema
-from utils.schema.metrics.base import MetricsSchema
-from utils.schema.metrics.content_length import ContentLengthSchema
-from utils.schema.metrics.number_of_users import NumberOfUsersSchema
-
-
-class ScenarioResultSettings(MetricsSchema, NumberOfUsersSchema):
-    ...
-
-
-class ScenarioMethodSettings(MetricsSchema, ContentLengthSchema):
-    method: str
-    protocol: ProtocolType = ProtocolType.GRPC
+from services.catalog.settings_schema import (
+    ScenarioMethodSettings,
+    ScenarioResultSettings,
+)
+from tools.schema.database import DatabaseSchema
 
 
 class ScenarioSettings(DatabaseSchema):

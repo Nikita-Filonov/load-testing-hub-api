@@ -10,7 +10,10 @@ def test_postgres_url_uses_configured_connection_fields() -> None:
         password="secret",
     )
 
-    assert config.postgres_url == "postgresql+asyncpg://reader:secret@db.internal:5433/load_tests"
+    assert (
+        config.postgres_url
+        == "postgresql+asyncpg://reader:secret@db.internal:5433/load_tests"
+    )
 
 
 def test_settings_read_nested_postgres_environment(monkeypatch) -> None:
@@ -23,4 +26,21 @@ def test_settings_read_nested_postgres_environment(monkeypatch) -> None:
 
     assert settings.postgres.host == "postgres"
     assert settings.postgres.database == "hub"
-    assert settings.postgres.postgres_url == "postgresql+asyncpg://hub_user:password@postgres:5432/hub"
+    assert (
+        settings.postgres.postgres_url
+        == "postgresql+asyncpg://hub_user:password@postgres:5432/hub"
+    )
+
+
+def test_postgres_url_round_trips_credentials_with_reserved_characters() -> None:
+    from sqlalchemy.engine import make_url
+
+    config = DatabaseClientConfig(
+        username="hub@ci",
+        password="safe:test/only#2026%",
+        host="localhost",
+        database="hub",
+    )
+    url = make_url(config.postgres_url)
+    assert url.username == "hub@ci"
+    assert url.password == "safe:test/only#2026%"

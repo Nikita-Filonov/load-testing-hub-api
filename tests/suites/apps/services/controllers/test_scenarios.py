@@ -2,9 +2,11 @@ from types import SimpleNamespace
 
 from apps.services.controllers.scenarios import create_scenario, delete_scenario
 from apps.services.schema.scenarios import CreateScenarioRequest, ScenarioTag
+from services.catalog.scenarios import ScenarioService
 
 
 async def test_create_scenario_creates_settings_for_new_scenario(
+    scenario_service: ScenarioService,
     scenarios_repository: SimpleNamespace,
     scenario_settings_repository: SimpleNamespace,
 ) -> None:
@@ -20,7 +22,7 @@ async def test_create_scenario_creates_settings_for_new_scenario(
         runtimeDuration="5m",
     )
 
-    response = await create_scenario(request, scenarios_repository, scenario_settings_repository)
+    response = await create_scenario(request, scenario_service)
 
     scenarios_repository.create.assert_awaited_once()
     assert scenarios_repository.create.await_args.args[0]["service_id"] == 7
@@ -29,16 +31,12 @@ async def test_create_scenario_creates_settings_for_new_scenario(
 
 
 async def test_delete_scenario_clears_its_results(
+    scenario_service: ScenarioService,
     scenarios_repository: SimpleNamespace,
     method_results_repository: SimpleNamespace,
     load_test_results_repository: SimpleNamespace,
 ) -> None:
-    await delete_scenario(
-        12,
-        scenarios_repository,
-        method_results_repository,
-        load_test_results_repository,
-    )
+    await delete_scenario(12, scenario_service)
 
     for repository in (
         scenarios_repository,

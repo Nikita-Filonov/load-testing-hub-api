@@ -11,7 +11,7 @@ from typing import Sequence, Union
 import sqlalchemy as sa
 from alembic import op
 
-from services.postgres.models.compare_settings import get_default_compare_settings_weights_dict, \
+from infrastructure.postgres.models.compare_settings import get_default_compare_settings_weights_dict, \
     get_default_compare_settings_highlight_threshold_dict
 
 # revision identifiers, used by Alembic.

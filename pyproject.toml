@@ -30,7 +30,7 @@ py-modules = ["config", "main"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["apps*", "services*", "utils*"]
+include = ["apps*", "services*", "infrastructure*", "tools*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

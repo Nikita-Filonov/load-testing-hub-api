@@ -3,6 +3,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from services.catalog.load_test_services import LoadTestServiceCatalog
+
 
 @pytest.fixture
 def service_record() -> SimpleNamespace:
@@ -25,4 +27,21 @@ def services_repository(service_record: SimpleNamespace) -> SimpleNamespace:
         create=AsyncMock(return_value=service_record),
         update=AsyncMock(return_value=service_record),
         delete=AsyncMock(),
+    )
+
+
+@pytest.fixture
+def load_test_service_catalog(
+    services_repository: SimpleNamespace,
+    scenarios_repository: SimpleNamespace,
+    integrations_repository: SimpleNamespace,
+    method_results_repository: SimpleNamespace,
+    load_test_results_repository: SimpleNamespace,
+) -> LoadTestServiceCatalog:
+    return LoadTestServiceCatalog(
+        services_repository,
+        scenarios_repository,
+        integrations_repository,
+        method_results_repository,
+        load_test_results_repository,
     )

@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from apps.services.schema.scenarios import ScenarioTag
+from services.catalog.scenarios import ScenarioService
 from tests.fixtures.domain import Record, metric_values
 
 
@@ -34,7 +35,9 @@ def scenarios_repository(scenario_record: SimpleNamespace) -> SimpleNamespace:
 def scenario_settings_record() -> Record:
     return Record(
         scenario_id=12,
-        result_settings=metric_values(requests_per_second=80, average_response_time=120),
+        result_settings=metric_values(
+            requests_per_second=80, average_response_time=120
+        ),
         get_method_settings_or_default=lambda method, protocol: {
             **metric_values(requests_per_second=80, average_response_time=120),
             "method": method,
@@ -45,4 +48,21 @@ def scenario_settings_record() -> Record:
 
 @pytest.fixture
 def scenario_settings_repository(scenario_settings_record: Record) -> SimpleNamespace:
-    return SimpleNamespace(get_or_create=AsyncMock(return_value=scenario_settings_record))
+    return SimpleNamespace(
+        get_or_create=AsyncMock(return_value=scenario_settings_record)
+    )
+
+
+@pytest.fixture
+def scenario_service(
+    scenarios_repository: SimpleNamespace,
+    scenario_settings_repository: SimpleNamespace,
+    method_results_repository: SimpleNamespace,
+    load_test_results_repository: SimpleNamespace,
+) -> ScenarioService:
+    return ScenarioService(
+        scenarios_repository,
+        scenario_settings_repository,
+        method_results_repository,
+        load_test_results_repository,
+    )

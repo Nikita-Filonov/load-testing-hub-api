@@ -1,7 +1,8 @@
 from functools import lru_cache
 
-from pydantic import Field, SecretStr, HttpUrl, BaseModel
+from pydantic import BaseModel, Field, HttpUrl, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL
 
 
 class DatabaseClientConfig(BaseModel):
@@ -13,8 +14,19 @@ class DatabaseClientConfig(BaseModel):
     password: SecretStr = Field(default="")
 
     @property
+    def connection_url(self) -> URL:
+        return URL.create(
+            drivername=self.driver,
+            username=self.username,
+            password=self.password.get_secret_value(),
+            host=self.host,
+            port=self.port,
+            database=self.database,
+        )
+
+    @property
     def postgres_url(self) -> str:
-        return f"{self.driver}://{self.username}:{self.password.get_secret_value()}@{self.host}:{self.port}/{self.database}"
+        return self.connection_url.render_as_string(hide_password=False)
 
 
 class Settings(BaseSettings):
@@ -36,15 +48,15 @@ class Settings(BaseSettings):
 
     @property
     def normalized_kibana_url(self) -> str:
-        return str(self.kibana_url).rstrip('/')
+        return str(self.kibana_url).rstrip("/")
 
     @property
     def normalized_grafana_url(self) -> str:
-        return str(self.grafana_url).rstrip('/')
+        return str(self.grafana_url).rstrip("/")
 
     @property
     def normalized_kubernetes_url(self) -> str:
-        return str(self.kubernetes_url).rstrip('/')
+        return str(self.kubernetes_url).rstrip("/")
 
 
 @lru_cache

@@ -1,12 +1,14 @@
 from typing import Self
 
 from fastapi import Query
-from pydantic import Field, BaseModel
+from pydantic import BaseModel, Field
 
-from apps.integrations.constants.integrations.environment import IntegrationEnvironmentType
-from apps.integrations.constants.integrations.system import IntegrationSystemType
-from utils.schema.database import DatabaseSchema
-from utils.schema.query import QuerySchema
+from apps.integrations.constants.integrations.environment import (
+    IntegrationEnvironmentType,
+)
+from services.integrations.system import IntegrationSystemType
+from tools.schema.database import DatabaseSchema
+from tools.schema.query import QuerySchema
 
 
 class ShortIntegration(DatabaseSchema):

@@ -1,15 +1,18 @@
-from apps.results.schema.exception_results import CreateExceptionResultsRequest, GetExceptionResultsQuery, \
-    GetExceptionResultsResponse, ExceptionResult, GetExceptionResultDetailsResponse, ExceptionResultDetails
-from services.postgres.repositories.exception_results import ExceptionResultsRepository, CreateExceptionResultsModelDict
+from apps.results.schema.exception_results import (
+    CreateExceptionResultsRequest,
+    ExceptionResult,
+    ExceptionResultDetails,
+    GetExceptionResultDetailsResponse,
+    GetExceptionResultsQuery,
+    GetExceptionResultsResponse,
+)
+from services.results.exceptions import ExceptionResultsService
 
 
 async def get_exception_results(
-        query: GetExceptionResultsQuery,
-        exception_results_repository: ExceptionResultsRepository
+    query: GetExceptionResultsQuery, service: ExceptionResultsService
 ) -> GetExceptionResultsResponse:
-    results = await exception_results_repository.filter_by_load_test_result_id(
-        query.load_test_result_id
-    )
+    results = await service.list_for_run(query.load_test_result_id)
 
     return GetExceptionResultsResponse(
         results=[ExceptionResult.model_validate(result) for result in results]
@@ -17,22 +20,18 @@ async def get_exception_results(
 
 
 async def get_exception_result_details(
-        exception_result_id: int,
-        exception_results_repository: ExceptionResultsRepository
+    exception_result_id: int, service: ExceptionResultsService
 ) -> GetExceptionResultDetailsResponse:
-    result = await exception_results_repository.get_by_id(exception_result_id)
+    result = await service.get(exception_result_id)
 
-    return GetExceptionResultDetailsResponse(details=ExceptionResultDetails.model_validate(result))
+    return GetExceptionResultDetailsResponse(
+        details=ExceptionResultDetails.model_validate(result)
+    )
 
 
 async def create_exception_results(
-        request: CreateExceptionResultsRequest,
-        exception_results_repository: ExceptionResultsRepository
+    request: CreateExceptionResultsRequest, service: ExceptionResultsService
 ):
-    await exception_results_repository.create_multiple([
-        CreateExceptionResultsModelDict(
-            **result.model_dump(),
-            load_test_result_id=request.load_test_result_id
-        )
-        for result in request.results
-    ])
+    await service.create(
+        request.load_test_result_id, [result.model_dump() for result in request.results]
+    )

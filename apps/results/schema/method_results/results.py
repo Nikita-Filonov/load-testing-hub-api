@@ -3,12 +3,12 @@ from typing import Self
 from fastapi import Query
 from pydantic import BaseModel, Field
 
-from apps.results.constants.method_results.protocol import ProtocolType
-from apps.results.schema.method_results.compares import MethodResultSummaryCompare
-from utils.schema.database import DatabaseSchema
-from utils.schema.metrics.base import MetricsSchema
-from utils.schema.metrics.content_length import ContentLengthSchema
-from utils.schema.query import QuerySchema
+from services.results.summary_schema import MethodResultSummaryCompare
+from tools.protocols import ProtocolType
+from tools.schema.database import DatabaseSchema
+from tools.schema.metrics.base import MetricsSchema
+from tools.schema.metrics.content_length import ContentLengthSchema
+from tools.schema.query import QuerySchema
 
 
 class ShortMethodResult(DatabaseSchema):

@@ -2,13 +2,13 @@ from datetime import datetime
 from typing import Self
 
 from fastapi import Query
-from pydantic import Field, BaseModel
+from pydantic import BaseModel, Field
 
-from apps.results.constants.method_results.protocol import ProtocolType
-from utils.schema.metrics.number_of_requests import NumberOfRequestsSchema
-from utils.schema.metrics.requests_per_second import RequestsPerSecondSchema
-from utils.schema.metrics.response_times import ResponseTimesSchema
-from utils.schema.query import QuerySchema
+from tools.protocols import ProtocolType
+from tools.schema.metrics.number_of_requests import NumberOfRequestsSchema
+from tools.schema.metrics.requests_per_second import RequestsPerSecondSchema
+from tools.schema.metrics.response_times import ResponseTimesSchema
+from tools.schema.query import QuerySchema
 
 
 class MethodsAnalytics(BaseModel):

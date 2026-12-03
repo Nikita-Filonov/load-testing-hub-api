@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from config import Settings
-from services.postgres.models.integrations import IntegrationsModel
+from infrastructure.postgres.models.integrations import IntegrationsModel
 
 
 @pytest.fixture

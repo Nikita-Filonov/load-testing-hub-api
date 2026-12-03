@@ -8,5 +8,4 @@ pytest_plugins = (
     "tests.fixtures.results",
     "tests.fixtures.integrations",
     "tests.fixtures.comparisons",
-    "tests.fixtures.cache",
 )

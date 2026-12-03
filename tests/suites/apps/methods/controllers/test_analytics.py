@@ -10,6 +10,7 @@ from apps.methods.controllers.methods.analytics import (
     get_method_details_response_times_analytics,
 )
 from apps.methods.schema.methods.analytics import GetMethodDetailsAnalyticsQuery
+from services.analytics.methods import MethodAnalyticsService
 from tests.fixtures.domain import END, START, Record
 
 
@@ -29,15 +30,27 @@ async def test_method_detail_analytics_filter_method_and_period(
     record_factory: Callable[..., Record],
     method_results_repository: SimpleNamespace,
 ) -> None:
-    method_results_repository.filter.return_value = [record_factory(created_at=START, **{field: expected})]
+    method_results_repository.filter.return_value = [
+        record_factory(created_at=START, **{field: expected})
+    ]
     query = GetMethodDetailsAnalyticsQuery(
-        method="GET /api/tests", serviceId=7, scenarioId=12, startDatetime=START, endDatetime=END
+        method="GET /api/tests",
+        serviceId=7,
+        scenarioId=12,
+        startDatetime=START,
+        endDatetime=END,
     )
 
-    response = await controller(query, method_results_repository)
+    response = await controller(
+        query, MethodAnalyticsService(method_results_repository)
+    )
 
     method_results_repository.filter.assert_awaited_once_with(
-        method="GET /api/tests", service_id=7, scenario_id=12, start_datetime=START, end_datetime=END
+        method="GET /api/tests",
+        service_id=7,
+        scenario_id=12,
+        start_datetime=START,
+        end_datetime=END,
     )
     assert len(response.analytics) == 1
     assert response.analytics[0].datetime == START

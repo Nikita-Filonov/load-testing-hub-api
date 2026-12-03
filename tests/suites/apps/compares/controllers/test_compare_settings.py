@@ -1,16 +1,24 @@
 from types import SimpleNamespace
 
-from apps.compares.controllers.compare_settings import get_or_create_compare_settings, update_compare_settings
+from apps.compares.controllers.compare_settings import (
+    get_or_create_compare_settings,
+    update_compare_settings,
+)
 from apps.compares.schema.compare_settings import UpdateCompareSettingsRequest
+from services.comparisons.settings import ComparisonSettingsService
 
 
 async def test_compare_settings_read_and_partial_update(
     compare_settings_repository: SimpleNamespace,
 ) -> None:
-    current = await get_or_create_compare_settings(7, compare_settings_repository)
+    service = ComparisonSettingsService(compare_settings_repository)
+    current = await get_or_create_compare_settings(7, service)
     changed = await update_compare_settings(
-        7, UpdateCompareSettingsRequest(highlightThreshold=current.settings.highlight_threshold),
-        compare_settings_repository,
+        7,
+        UpdateCompareSettingsRequest(
+            highlightThreshold=current.settings.highlight_threshold
+        ),
+        service,
     )
 
     compare_settings_repository.get_or_create.assert_awaited_once_with(7)

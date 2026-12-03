@@ -14,7 +14,8 @@ COPY pyproject.toml README.md LICENSE ./
 COPY main.py config.py ./
 COPY apps ./apps
 COPY services ./services
-COPY utils ./utils
+COPY infrastructure ./infrastructure
+COPY tools ./tools
 
 # Install Python dependencies into a separate directory
 RUN pip install --upgrade pip \

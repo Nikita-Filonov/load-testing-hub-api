@@ -4,8 +4,8 @@ from typing import Self
 from fastapi import Query
 from pydantic import BaseModel, Field
 
-from apps.compares.schema.compares.compare import LoadTestResultCompare
-from utils.schema.query import QuerySchema
+from services.comparisons.compare import LoadTestResultCompare
+from tools.schema.query import QuerySchema
 
 
 class GetCompareAveragesWithScenarioQuery(QuerySchema):
