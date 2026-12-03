@@ -1,9 +1,16 @@
 from apps.results.schema.load_test_results.results import (
     CreateLoadTestResultRequest,
+    GetLoadTestResultDetailsResponse,
+    GetLoadTestResultsResponse,
+    LoadTestResult,
+    LoadTestResultDetails,
     UpdateLoadTestResultRequest,
 )
+from apps.results.schema.summary import LoadTestResultSummaryCompare
 from apps.shared.mappers.metrics import map_metrics
+from core.pagination import Page
 from core.results.fields import NewRunResult, RunResultPatch
+from services.results.runs import RunWithComparison
 
 
 def map_new_run_result(request: CreateLoadTestResultRequest) -> NewRunResult:
@@ -26,3 +33,22 @@ def map_run_result_patch(request: UpdateLoadTestResultRequest) -> RunResultPatch
     if "comment" in request.model_fields_set:
         return RunResultPatch(comment=request.comment)
     return RunResultPatch()
+
+
+def map_run_details(item: RunWithComparison) -> GetLoadTestResultDetailsResponse:
+    details = LoadTestResultDetails.model_validate(item.result)
+    details.compare = LoadTestResultSummaryCompare.model_validate(item.compare)
+    return GetLoadTestResultDetailsResponse(details=details)
+
+
+def map_run_page(
+    page: Page[RunWithComparison], *, limit: int, offset: int
+) -> GetLoadTestResultsResponse:
+    items = []
+    for result in page.items:
+        item = LoadTestResult.model_validate(result.result)
+        item.compare = LoadTestResultSummaryCompare.model_validate(result.compare)
+        items.append(item)
+    return GetLoadTestResultsResponse(
+        items=items, total=page.total, limit=limit, offset=offset
+    )

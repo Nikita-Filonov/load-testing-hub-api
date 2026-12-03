@@ -13,7 +13,7 @@ from services.comparisons.history import HistorySeries
 T = TypeVar("T", bound=BaseModel)
 
 
-def build_history_response(
+def map_comparison_history(
     series: Sequence[HistorySeries],
     result_type: type[CompareResultHistory[T]],
 ) -> GetCompareResultsHistoryResponse[T]:

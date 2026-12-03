@@ -19,7 +19,7 @@ from apps.analytics.schema.analytics.response_times_analytics import (
 from infrastructure.postgres.models import LoadTestResultsModel, MethodResultsModel
 
 
-def build_percentiles_analytics(
+def map_percentiles_analytics(
     results: Sequence[LoadTestResultsModel | MethodResultsModel],
 ) -> GetPercentilesAnalyticsResponse:
     return GetPercentilesAnalyticsResponse(
@@ -40,7 +40,7 @@ def build_percentiles_analytics(
     )
 
 
-def build_number_of_requests_analytics(
+def map_number_of_requests_analytics(
     results: Sequence[LoadTestResultsModel | MethodResultsModel],
 ) -> GetNumberOfRequestsAnalyticsResponse:
     return GetNumberOfRequestsAnalyticsResponse(
@@ -55,7 +55,7 @@ def build_number_of_requests_analytics(
     )
 
 
-def build_requests_per_second_analytics(
+def map_requests_per_second_analytics(
     results: Sequence[LoadTestResultsModel | MethodResultsModel],
 ) -> GetRequestsPerSecondAnalyticsResponse:
     return GetRequestsPerSecondAnalyticsResponse(
@@ -70,7 +70,7 @@ def build_requests_per_second_analytics(
     )
 
 
-def build_response_times_analytics(
+def map_response_times_analytics(
     results: Sequence[LoadTestResultsModel | MethodResultsModel],
 ) -> GetResponseTimesAnalyticsResponse:
     return GetResponseTimesAnalyticsResponse(

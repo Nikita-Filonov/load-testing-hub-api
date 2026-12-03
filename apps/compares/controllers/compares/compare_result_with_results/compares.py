@@ -1,6 +1,5 @@
+from apps.compares.mappers.runs import map_run_comparisons
 from apps.compares.schema.compares.compare_result_with_results import (
-    CompareResultWithResults,
-    CompareResultWithResultsAverageSummary,
     GetCompareResultWithResultsQuery,
     GetCompareResultWithResultsResponse,
 )
@@ -14,9 +13,4 @@ async def get_compare_result_with_results(
         load_test_result_id=query.load_test_result_id,
         reference_ids=query.compare_with_load_test_results,
     )
-    return GetCompareResultWithResultsResponse(
-        summary=CompareResultWithResultsAverageSummary.model_validate(result.summary),
-        compares=[
-            CompareResultWithResults.model_validate(item) for item in result.comparisons
-        ],
-    )
+    return map_run_comparisons(result)

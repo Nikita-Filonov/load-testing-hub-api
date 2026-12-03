@@ -1,8 +1,8 @@
-from apps.analytics.controllers.series import (
-    build_number_of_requests_analytics,
-    build_percentiles_analytics,
-    build_requests_per_second_analytics,
-    build_response_times_analytics,
+from apps.analytics.mappers.series import (
+    map_number_of_requests_analytics,
+    map_percentiles_analytics,
+    map_requests_per_second_analytics,
+    map_response_times_analytics,
 )
 from apps.analytics.schema.analytics.number_of_requests_analytics import (
     GetNumberOfRequestsAnalyticsResponse,
@@ -29,7 +29,7 @@ async def get_method_details_percentiles_analytics(
     results = await service.list_series(
         period=period, method=query.method, protocol=query.protocol
     )
-    return build_percentiles_analytics(results=results)
+    return map_percentiles_analytics(results=results)
 
 
 async def get_method_details_number_of_requests_analytics(
@@ -40,7 +40,7 @@ async def get_method_details_number_of_requests_analytics(
     results = await service.list_series(
         period=period, method=query.method, protocol=query.protocol
     )
-    return build_number_of_requests_analytics(results=results)
+    return map_number_of_requests_analytics(results=results)
 
 
 async def get_method_details_requests_per_second_analytics(
@@ -51,7 +51,7 @@ async def get_method_details_requests_per_second_analytics(
     results = await service.list_series(
         period=period, method=query.method, protocol=query.protocol
     )
-    return build_requests_per_second_analytics(results=results)
+    return map_requests_per_second_analytics(results=results)
 
 
 async def get_method_details_response_times_analytics(
@@ -62,4 +62,4 @@ async def get_method_details_response_times_analytics(
     results = await service.list_series(
         period=period, method=query.method, protocol=query.protocol
     )
-    return build_response_times_analytics(results=results)
+    return map_response_times_analytics(results=results)

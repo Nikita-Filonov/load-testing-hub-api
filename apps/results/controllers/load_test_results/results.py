@@ -1,9 +1,8 @@
+from apps.results.mappers.runs import map_run_page
 from apps.results.schema.load_test_results.results import (
     GetLoadTestResultsQuery,
     GetLoadTestResultsResponse,
-    LoadTestResult,
 )
-from apps.results.schema.summary import LoadTestResultSummaryCompare
 from services.results.runs import RunResultsFilter, RunResultsService
 
 
@@ -20,11 +19,4 @@ async def get_load_test_results(
         trigger_ci_project_version=query.trigger_ci_project_version,
     )
     page = await service.list(filters=filters)
-    items = []
-    for result in page.items:
-        item = LoadTestResult.model_validate(result.result)
-        item.compare = LoadTestResultSummaryCompare.model_validate(result.compare)
-        items.append(item)
-    return GetLoadTestResultsResponse(
-        items=items, total=page.total, limit=query.limit, offset=query.offset
-    )
+    return map_run_page(page, limit=query.limit, offset=query.offset)

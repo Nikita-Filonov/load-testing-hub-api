@@ -1,9 +1,11 @@
 from apps.results.schema.ratio_results import (
     CreateRatioResultRequest,
+    GetRatioResultResponse,
     RatioResult,
     RatioResultList,
 )
 from core.results.ratios import NewRatioResult, RatioFields
+from infrastructure.postgres.models import RatioResultsModel
 
 
 def _map_ratio_result(result: RatioResult, *, include_default_id: bool) -> RatioFields:
@@ -34,4 +36,15 @@ def map_new_ratio_result(request: CreateRatioResultRequest) -> NewRatioResult:
         load_test_result_id=request.load_test_result_id,
         ratio_total=map_ratio_results(request.ratio_total),
         ratio_per_class=map_ratio_results(request.ratio_per_class),
+    )
+
+
+def map_ratio_result_response(
+    results: RatioResultsModel | None,
+) -> GetRatioResultResponse:
+    if results is None:
+        return GetRatioResultResponse()
+    return GetRatioResultResponse(
+        ratio_total=RatioResultList.model_validate(results.ratio_total),
+        ratio_per_class=RatioResultList.model_validate(results.ratio_per_class),
     )

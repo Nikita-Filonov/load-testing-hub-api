@@ -1,7 +1,6 @@
-from apps.results.mappers.history import map_history_sample
+from apps.results.mappers.history import map_history_sample, map_results_history
 from apps.results.schema.results_history.base import (
     GetResultsHistoryResponse,
-    ResultsHistory,
 )
 from apps.results.schema.results_history.method_results_history import (
     CreateMethodResultsHistoryRequest,
@@ -15,9 +14,7 @@ async def get_method_results_history(
 ) -> GetResultsHistoryResponse:
     results = await service.list_methods(method_result_id=query.method_result_id)
 
-    return GetResultsHistoryResponse(
-        results=[ResultsHistory.model_validate(result) for result in results]
-    )
+    return map_results_history(results)
 
 
 async def create_method_results_history(

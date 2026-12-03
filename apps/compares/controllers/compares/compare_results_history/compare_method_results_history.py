@@ -1,5 +1,5 @@
-from apps.compares.controllers.compares.compare_results_history.base import (
-    build_history_response,
+from apps.compares.mappers.history import (
+    map_comparison_history,
 )
 from apps.compares.schema.compares.compare_results_history.base import (
     CompareResultHistory,
@@ -25,7 +25,7 @@ async def get_compare_method_results_history_response_times(
         protocol=query.protocol,
         reference_ids=query.compare_with_load_test_results,
     )
-    return build_history_response(
+    return map_comparison_history(
         series=series, result_type=CompareResultHistory[ResponseTimesSchema]
     )
 
@@ -40,7 +40,7 @@ async def get_compare_method_results_history_number_of_users(
         protocol=query.protocol,
         reference_ids=query.compare_with_load_test_results,
     )
-    return build_history_response(
+    return map_comparison_history(
         series=series, result_type=CompareResultHistory[NumberOfUsersSchema]
     )
 
@@ -55,7 +55,7 @@ async def get_compare_method_results_history_number_of_requests(
         protocol=query.protocol,
         reference_ids=query.compare_with_load_test_results,
     )
-    return build_history_response(
+    return map_comparison_history(
         series=series, result_type=CompareResultHistory[NumberOfRequestsSchema]
     )
 
@@ -70,6 +70,6 @@ async def get_compare_method_results_history_requests_per_second(
         protocol=query.protocol,
         reference_ids=query.compare_with_load_test_results,
     )
-    return build_history_response(
+    return map_comparison_history(
         series=series, result_type=CompareResultHistory[RequestsPerSecondSchema]
     )
