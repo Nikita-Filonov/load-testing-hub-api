@@ -1,3 +1,7 @@
+from apps.integrations.mappers.integrations import (
+    map_integration_patch,
+    map_new_integration,
+)
 from apps.integrations.schema.integrations.controllers import (
     CreateIntegrationRequest,
     GetIntegrationResponse,
@@ -46,7 +50,7 @@ async def get_short_integrations(
 async def create_integration(
     request: CreateIntegrationRequest, service: IntegrationService
 ) -> GetIntegrationResponse:
-    integration = await service.create(fields=request.to_fields())
+    integration = await service.create(fields=map_new_integration(request))
 
     return GetIntegrationResponse(integration=Integration.model_validate(integration))
 
@@ -56,7 +60,7 @@ async def update_integration(
 ):
     integration = await service.update(
         integration_id=integration_id,
-        fields=request.to_fields(),
+        fields=map_integration_patch(request),
     )
 
     return GetIntegrationResponse(integration=Integration.model_validate(integration))

@@ -1,3 +1,4 @@
+from apps.services.mappers.services import map_new_service, map_service_patch
 from apps.services.schema.services import (
     CreateServiceRequest,
     GetServiceDetailsResponse,
@@ -27,7 +28,7 @@ async def get_service_details(
 async def create_service(
     request: CreateServiceRequest, service: LoadTestServiceCatalog
 ) -> GetServiceDetailsResponse:
-    record = await service.create(fields=request.to_fields())
+    record = await service.create(fields=map_new_service(request))
     return GetServiceDetailsResponse(details=ServiceDetails.model_validate(record))
 
 
@@ -38,7 +39,7 @@ async def update_service(
 ) -> GetServiceDetailsResponse:
     record = await service.update(
         service_id=service_id,
-        fields=request.to_fields(),
+        fields=map_service_patch(request),
     )
     return GetServiceDetailsResponse(details=ServiceDetails.model_validate(record))
 

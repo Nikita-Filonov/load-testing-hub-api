@@ -1,3 +1,4 @@
+from apps.services.mappers.scenario_settings import map_scenario_settings_patch
 from apps.services.schema.scenario_settings import (
     GetScenarioSettingsResponse,
     ScenarioSettings,
@@ -20,7 +21,9 @@ async def update_scenario_settings(
     request: UpdateScenarioSettingsRequest,
     service: ScenarioSettingsService,
 ) -> GetScenarioSettingsResponse:
-    settings = await service.update(scenario_id=scenario_id, fields=request.to_fields())
+    settings = await service.update(
+        scenario_id=scenario_id, fields=map_scenario_settings_patch(request)
+    )
     return GetScenarioSettingsResponse(
         settings=ScenarioSettings.model_validate(settings)
     )

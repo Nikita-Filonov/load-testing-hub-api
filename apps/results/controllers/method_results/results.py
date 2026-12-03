@@ -1,3 +1,4 @@
+from apps.results.mappers.methods import map_new_method_result
 from apps.results.schema.method_results.results import (
     CreateMethodResultsRequest,
     CreateMethodResultsResponse,
@@ -24,7 +25,7 @@ async def create_method_results(
 ) -> CreateMethodResultsResponse:
     results = await service.create(
         load_test_result_id=request.load_test_result_id,
-        rows=[row.to_fields() for row in request.results],
+        rows=[map_new_method_result(row) for row in request.results],
     )
     return CreateMethodResultsResponse(
         results=[ShortMethodResult.model_validate(result) for result in results]

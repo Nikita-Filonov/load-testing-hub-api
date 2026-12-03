@@ -1,3 +1,4 @@
+from apps.compares.mappers.compare_settings import map_compare_settings_patch
 from apps.compares.schema.compare_settings import (
     CompareSettings,
     GetCompareSettingsResponse,
@@ -19,6 +20,8 @@ async def update_compare_settings(
     request: UpdateCompareSettingsRequest,
     service: ComparisonSettingsService,
 ) -> GetCompareSettingsResponse:
-    settings = await service.update(service_id=service_id, fields=request.to_fields())
+    settings = await service.update(
+        service_id=service_id, fields=map_compare_settings_patch(request)
+    )
 
     return GetCompareSettingsResponse(settings=CompareSettings.model_validate(settings))

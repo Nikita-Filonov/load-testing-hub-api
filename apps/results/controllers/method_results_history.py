@@ -1,3 +1,4 @@
+from apps.results.mappers.history import map_history_sample
 from apps.results.schema.results_history.base import (
     GetResultsHistoryResponse,
     ResultsHistory,
@@ -24,5 +25,5 @@ async def create_method_results_history(
 ):
     await service.create_methods(
         method_result_id=request.method_result_id,
-        samples=[result.to_sample() for result in request.results],
+        samples=[map_history_sample(result) for result in request.results],
     )

@@ -1,3 +1,4 @@
+from apps.services.mappers.scenarios import map_new_scenario, map_scenario_patch
 from apps.services.schema.scenarios import (
     CreateScenarioRequest,
     GetScenarioDetailsResponse,
@@ -30,7 +31,7 @@ async def get_scenarios(
 async def create_scenario(
     request: CreateScenarioRequest, service: ScenarioService
 ) -> GetScenarioDetailsResponse:
-    scenario = await service.create(fields=request.to_fields())
+    scenario = await service.create(fields=map_new_scenario(request))
     return GetScenarioDetailsResponse(details=ScenarioDetails.model_validate(scenario))
 
 
@@ -41,7 +42,7 @@ async def update_scenario(
 ) -> GetScenarioDetailsResponse:
     scenario = await service.update(
         scenario_id=scenario_id,
-        fields=request.to_fields(),
+        fields=map_scenario_patch(request),
     )
     return GetScenarioDetailsResponse(details=ScenarioDetails.model_validate(scenario))
 
