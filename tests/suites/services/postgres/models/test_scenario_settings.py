@@ -22,11 +22,6 @@ def test_unknown_method_uses_neutral_scenario_targets() -> None:
     assert target["requests_per_second"] == target["average_response_time"] == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Scenario target lookup currently checks whether a stored protocol is truthy instead of matching it",
-)
 def test_scenario_target_is_selected_by_method_and_protocol() -> None:
     settings = ScenarioSettingsModel(
         methods_settings=[
@@ -46,3 +41,20 @@ def test_scenario_target_is_selected_by_method_and_protocol() -> None:
     target = settings.get_method_settings_or_default(method="checkout", protocol="grpc")
 
     assert (target["protocol"], target["requests_per_second"]) == ("grpc", 140)
+
+
+@pytest.mark.parametrize(("protocol", "rate"), [("grpc", 140), ("http", 0)])
+def test_legacy_target_without_protocol_uses_the_grpc_default(
+    protocol: str, rate: int
+) -> None:
+    settings = ScenarioSettingsModel(
+        methods_settings=[
+            {**metric_values(requests_per_second=140), "method": "checkout"}
+        ]
+    )
+
+    target = settings.get_method_settings_or_default(
+        method="checkout", protocol=protocol
+    )
+
+    assert target["requests_per_second"] == rate

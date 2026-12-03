@@ -136,7 +136,7 @@ class MethodResultsRepository(BasePostgresRepository):
     async def filter_by_load_test_result_id(self, load_test_result_id: int) -> Sequence[MethodResultsModel]:
         return await self.model.filter(
             self.session,
-            order_by=(self.model.method,),
+            order_by=(self.model.method, self.model.id),
             clause_filter=(
                 self.model.status == ModelStatus.ACTIVE,
                 self.model.load_test_result_id == load_test_result_id,
@@ -149,7 +149,7 @@ class MethodResultsRepository(BasePostgresRepository):
     ) -> dict[int, Sequence[MethodResultsModel]]:
         results = await self.model.filter(
             self.session,
-            order_by=(self.model.load_test_result_id,),
+            order_by=(self.model.load_test_result_id, self.model.id),
             clause_filter=(
                 self.model.status == ModelStatus.ACTIVE,
                 self.model.load_test_result_id.in_(load_test_result_ids),
@@ -251,6 +251,7 @@ class MethodResultsRepository(BasePostgresRepository):
         average_results = await asyncio.gather(*[
             self.get_averages(
                 method=result.method,
+                protocol=result.protocol,
                 service_id=service_id,
                 scenario_id=scenario_id,
                 end_datetime=end_datetime,

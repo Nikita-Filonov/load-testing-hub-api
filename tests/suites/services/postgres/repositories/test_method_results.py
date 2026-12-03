@@ -11,11 +11,6 @@ from services.postgres.repositories.method_results import (
 from tests.fixtures.domain import END, START
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Batch method averages currently omit the protocol filter when comparing runs with historical averages",
-)
 async def test_batch_averages_keep_each_method_protocol_and_the_selected_period(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

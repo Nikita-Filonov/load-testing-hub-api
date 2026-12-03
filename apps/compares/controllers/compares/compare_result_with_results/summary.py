@@ -1,4 +1,4 @@
-from itertools import chain
+from collections import defaultdict
 from typing import Sequence
 
 from apps.compares.constants.compare_settings.context import CompareSettingsContext
@@ -20,18 +20,10 @@ from utils.base.average import get_average
 
 
 def get_method_result_compare_average_summary(
-        compares: list[CompareResultWithResults],
+        method_compares: list[MethodResultCompare],
         settings: CompareSettingsModel,
         method_result: MethodResultsModel,
 ) -> MethodResultCompare:
-    method_compares: list[MethodResultCompare] = chain.from_iterable(
-        [compare.method_result_compares for compare in compares]
-    )
-    method_compares: list[MethodResultCompare] = [
-        compare for compare in method_compares
-        if compare.method == method_result.method
-    ]
-
     average_summary = MethodResultCompareAverageSummary(**{
         metric_key.value: get_average([
             getattr(compare, metric_key.value).expected
@@ -81,10 +73,15 @@ def get_compare_result_with_results_average_summary(
         method_results: Sequence[MethodResultsModel],
         load_test_result: LoadTestResultsModel,
 ) -> CompareResultWithResultsAverageSummary:
+    compares_by_method: dict[tuple[str, str], list[MethodResultCompare]] = defaultdict(list)
+    for compare in compares:
+        for method_compare in compare.method_result_compares:
+            compares_by_method[method_compare.method, method_compare.protocol].append(method_compare)
+
     return CompareResultWithResultsAverageSummary(
         method_result_compares=[
             get_method_result_compare_average_summary(
-                compares=compares,
+                method_compares=compares_by_method.get((method_result.method, method_result.protocol), []),
                 settings=settings,
                 method_result=method_result
             )

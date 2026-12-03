@@ -2,10 +2,14 @@ from datetime import datetime, timedelta
 
 import pytest
 from httpx2 import AsyncClient
+from sqlalchemy import update
+from sqlalchemy.ext.asyncio import AsyncConnection
 
+from services.postgres.models import MethodResultsModel
 from tests.fixtures.domain import START
 from tests.fixtures.public_api import (
     HTTP_METHOD,
+    INGESTED_AT,
     Workload,
     create_run,
     metrics,
@@ -88,6 +92,110 @@ async def test_run_comparison_with_averages_uses_run_and_method_population(
     methods = {row["method"]: row for row in compare["methodResultCompares"]}
     method = methods[HTTP_METHOD]["requestsPerSecond"]
     assert (method["actual"], method["expected"]) == (120, 100)
+
+
+async def test_run_comparisons_keep_methods_separate_by_protocol(
+    api_client: AsyncClient, api_database: AsyncConnection, workload: Workload
+) -> None:
+    current_only = "DELETE /current-only"
+    for result_id, rows in (
+        (workload.previous_id, [(HTTP_METHOD, "grpc", 40)]),
+        (workload.current_id, [(current_only, "http", 30), (HTTP_METHOD, "grpc", 180)]),
+    ):
+        created = response_json(
+            await api_client.post(
+                "method-results",
+                json={
+                    "loadTestResultId": result_id,
+                    "results": [
+                        {
+                            **metrics(rps=rate),
+                            "method": method,
+                            "protocol": protocol,
+                            "averageContentLength": 128,
+                            "serviceId": workload.service_id,
+                            "scenarioId": workload.scenario_id,
+                        }
+                        for method, protocol, rate in rows
+                    ],
+                },
+            )
+        )
+        await api_database.execute(
+            update(MethodResultsModel)
+            .where(MethodResultsModel.id.in_([row["id"] for row in created["results"]]))
+            .values(created_at=INGESTED_AT)
+        )
+
+    response_json(
+        await api_client.patch(
+            f"scenario-settings/{workload.scenario_id}",
+            json={
+                "methodsSettings": [
+                    {
+                        **metrics(rps=rate),
+                        "method": HTTP_METHOD,
+                        "protocol": protocol,
+                        "averageContentLength": 128,
+                    }
+                    for protocol, rate in (("http", 70), ("grpc", 140))
+                ]
+            },
+        )
+    )
+
+    params = {"loadTestResultId": workload.current_id}
+    runs = response_json(
+        await api_client.get(
+            "compares/compare-result-with-results",
+            params={**params, "compareWithLoadTestResults": workload.previous_id},
+        )
+    )
+    averages = response_json(
+        await api_client.get(
+            "compares/compare-result-with-averages",
+            params={**params, **workload.period},
+        )
+    )
+    scenario = response_json(
+        await api_client.get("compares/compare-result-with-scenario", params=params)
+    )
+
+    for comparison, expected in (
+        (runs["compares"][0], {"http": 80, "grpc": 40}),
+        (runs["summary"], {"http": 80, "grpc": 40}),
+        (averages["compare"], {"http": 100, "grpc": 110}),
+        (scenario["compare"], {"http": 70, "grpc": 140}),
+    ):
+        method_metrics = {
+            row["protocol"]: row["requestsPerSecond"]
+            for row in comparison["methodResultCompares"]
+            if row["method"] == HTTP_METHOD
+        }
+        assert {
+            protocol: metric["expected"] for protocol, metric in method_metrics.items()
+        } == expected
+        assert {
+            protocol: metric["actual"] for protocol, metric in method_metrics.items()
+        } == {
+            "http": 120,
+            "grpc": 180,
+        }
+
+    assert all(
+        row["method"] != current_only
+        for row in runs["compares"][0]["methodResultCompares"]
+    )
+    unpaired = next(
+        row
+        for row in runs["summary"]["methodResultCompares"]
+        if row["method"] == current_only
+    )
+    assert unpaired["requestsPerSecond"] == {
+        "actual": 30.0,
+        "expected": 0.0,
+        "compare": 0.0,
+    }
 
 
 async def test_scenario_comparisons_use_the_same_target_settings(

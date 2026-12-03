@@ -1,3 +1,4 @@
+from collections import defaultdict, deque
 from typing import Sequence
 
 from apps.compares.constants.compare_settings.context import CompareSettingsContext
@@ -47,14 +48,18 @@ def get_single_compare_result_with_results(
         compare_with_method_results: Sequence[MethodResultsModel],
         compare_with_load_test_result: LoadTestResultsModel
 ) -> CompareResultWithResults:
-    compare_with_method_results = sorted(compare_with_method_results, key=lambda r: r.method)
+    references_by_method: dict[tuple[str, str], deque[MethodResultsModel]] = defaultdict(deque)
+    for reference in compare_with_method_results:
+        references_by_method[reference.method, reference.protocol].append(reference)
+
+    method_compares = []
+    for method_result in method_results:
+        references = references_by_method.get((method_result.method, method_result.protocol))
+        if references:
+            method_compares.append(get_method_result_compare(settings, method_result, references.popleft()))
 
     return CompareResultWithResults(
-        method_result_compares=[
-            get_method_result_compare(settings, method_result, compare_with_method_result)
-            for method_result, compare_with_method_result
-            in zip(method_results, compare_with_method_results)
-        ],
+        method_result_compares=method_compares,
         load_test_result_compare=LoadTestResultCompare.build(
             BuildBaseCompareParams(
                 context=CompareSettingsContext.COMPARE_RESULT_WITH_RESULTS,
