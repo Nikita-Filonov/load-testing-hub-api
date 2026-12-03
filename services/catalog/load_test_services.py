@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 
+from core.catalog.fields import NewService, ServicePatch
 from infrastructure.postgres.models import ServicesModel
 from infrastructure.postgres.repositories.integrations import IntegrationsRepository
 from infrastructure.postgres.repositories.load_test_results import (
@@ -32,10 +33,12 @@ class LoadTestServiceCatalog:
     async def list(self) -> Sequence[ServicesModel]:
         return await self._services.filter()
 
-    async def create(self, fields: dict) -> ServicesModel:
+    async def create(self, fields: NewService) -> ServicesModel:
         return await self._services.create(data=fields)
 
-    async def update(self, service_id: int, fields: dict) -> ServicesModel | None:
+    async def update(
+        self, service_id: int, fields: ServicePatch
+    ) -> ServicesModel | None:
         return await self._services.update(service_id=service_id, data=fields)
 
     async def delete(self, service_id: int) -> None:

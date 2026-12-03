@@ -1,18 +1,14 @@
 from dataclasses import dataclass
-from typing import TypedDict
 
 from sqlalchemy import Float
 from sqlalchemy.orm import Mapped, mapped_column
 
+from core.metrics import ContentLengthFields
 from infrastructure.postgres.base import Base
 
 
-class ContentLengthModelDict(TypedDict):
-    average_content_length: float
-
-
-def get_default_content_length_model_dict() -> ContentLengthModelDict:
-    return ContentLengthModelDict(average_content_length=0.0)
+def get_default_content_length_model_dict() -> ContentLengthFields:
+    return ContentLengthFields(average_content_length=0.0)
 
 
 @dataclass

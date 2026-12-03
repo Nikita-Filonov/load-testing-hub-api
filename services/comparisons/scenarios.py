@@ -1,11 +1,20 @@
 from collections.abc import Sequence
 from datetime import datetime
 
+from core.catalog.scenario_settings import ScenarioMethodTargets
+from core.comparisons.compare import (
+    BuildBaseCompareParams,
+    BuildMethodResultCompare,
+    LoadTestResultCompare,
+    MethodResultCompare,
+)
+from core.comparisons.configuration import CompareSettings
+from core.comparisons.context import CompareSettingsContext
+from core.protocols import ProtocolType
 from infrastructure.postgres.models import (
     MethodResultsModel,
     ScenarioSettingsModel,
 )
-from infrastructure.postgres.models.scenario_settings import ScenarioMethodSettingsDict
 from infrastructure.postgres.repositories.compare_settings import (
     CompareSettingsRepository,
 )
@@ -16,31 +25,19 @@ from infrastructure.postgres.repositories.method_results import MethodResultsRep
 from infrastructure.postgres.repositories.scenario_settings import (
     ScenarioSettingsRepository,
 )
-from services.catalog.settings_schema import (
-    ScenarioMethodSettings,
-    ScenarioResultSettings,
-)
-from services.comparisons.compare import (
-    BuildBaseCompareParams,
-    BuildMethodResultCompare,
-    LoadTestResultCompare,
-    MethodResultCompare,
-)
-from services.comparisons.configuration import CompareSettings
-from services.comparisons.context import CompareSettingsContext
 from services.comparisons.outcomes import RunComparisonScenario
-from tools.protocols import ProtocolType
+from services.comparisons.settings import load_comparison_settings
 
 
 def _method_target(
-    settings: Sequence[ScenarioMethodSettingsDict], *, method: str, protocol: str
-) -> ScenarioMethodSettings | None:
+    settings: Sequence[ScenarioMethodTargets], *, method: str, protocol: str
+) -> ScenarioMethodTargets | None:
     for target in settings:
         if (
             target.get("method") == method
             and target.get("protocol", ProtocolType.GRPC) == protocol
         ):
-            return ScenarioMethodSettings.model_validate(target)
+            return target
     return None
 
 
@@ -89,10 +86,8 @@ class ScenarioComparisonService:
             load_test_result_id=load_test_result_id
         )
 
-        compare_settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(
-                service_id=load_test_result.service_id
-            )
+        compare_settings = await load_comparison_settings(
+            self._compare_settings, service_id=load_test_result.service_id
         )
         scenario_settings = await self._scenario_settings.get_or_create(
             scenario_id=load_test_result.scenario_id
@@ -113,9 +108,7 @@ class ScenarioComparisonService:
                     context=CompareSettingsContext.COMPARE_RESULT_WITH_SCENARIO,
                     settings=compare_settings,
                     actual_instance=load_test_result,
-                    expected_instance=ScenarioResultSettings.model_validate(
-                        scenario_settings.result_settings
-                    ),
+                    expected_instance=scenario_settings.result_settings,
                 )
             ),
         )
@@ -134,8 +127,8 @@ class ScenarioComparisonService:
             start_datetime=start_datetime,
         )
 
-        compare_settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(service_id=service_id)
+        compare_settings = await load_comparison_settings(
+            self._compare_settings, service_id=service_id
         )
         scenario_settings = await self._scenario_settings.get_or_create(
             scenario_id=scenario_id
@@ -146,9 +139,7 @@ class ScenarioComparisonService:
                 context=CompareSettingsContext.COMPARE_AVERAGES_WITH_SCENARIO,
                 settings=compare_settings,
                 actual_instance=load_test_result_averages,
-                expected_instance=ScenarioResultSettings.model_validate(
-                    scenario_settings.result_settings
-                ),
+                expected_instance=scenario_settings.result_settings,
             )
         )
 
@@ -170,8 +161,8 @@ class ScenarioComparisonService:
             start_datetime=start_datetime,
         )
 
-        compare_settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(service_id=service_id)
+        compare_settings = await load_comparison_settings(
+            self._compare_settings, service_id=service_id
         )
         scenario_settings = await self._scenario_settings.get_or_create(
             scenario_id=scenario_id

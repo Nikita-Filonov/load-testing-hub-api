@@ -3,8 +3,8 @@ from typing import Self
 from fastapi import Query
 from pydantic import Field
 
-from tools.protocols import ProtocolType
-from tools.schema.query import QuerySchema
+from apps.shared.schema.query import QuerySchema
+from core.protocols import ProtocolType
 
 
 class GetCompareMethodResultsHistoryQuery(QuerySchema):

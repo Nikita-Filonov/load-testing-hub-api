@@ -11,9 +11,9 @@ from apps.methods.schema.methods.schema import (
     GetMethodsQuery,
     GetShortMethodsQuery,
 )
+from core.protocols import ProtocolType
 from services.analytics.methods import MethodAnalyticsService
 from tests.fixtures.domain import END, START, Record
-from tools.protocols import ProtocolType
 
 
 async def test_methods_list_combines_distinct_methods_with_averages(

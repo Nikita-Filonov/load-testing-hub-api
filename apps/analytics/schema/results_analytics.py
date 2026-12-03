@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import Field
 
-from tools.schema.query import QuerySchema
+from apps.shared.schema.query import QuerySchema
 
 
 class GetResultsAnalyticsQuery(QuerySchema):

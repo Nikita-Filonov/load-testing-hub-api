@@ -1,30 +1,35 @@
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
+from dataclasses import dataclass
+from typing import Self
 
-from services.comparisons.scoring import ComparePercentDirection, get_compare_percent
-from tools.schema.metrics.base import MetricKey
+from core.comparisons.scoring import ComparePercentDirection, get_compare_percent
+from core.metrics import MetricKey, normalize_metric
 
 
-class CompareMetric(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CompareMetric:
     actual: float
     expected: float
-    direction: ComparePercentDirection = Field(exclude=True)
+    direction: ComparePercentDirection
 
-    @computed_field(alias="compare")  # type: ignore[prop-decorator]
     @property
     def compare(self) -> float:
         return get_compare_percent(
             actual=self.actual, expected=self.expected, direction=self.direction
         )
 
-    @field_validator("actual", mode="before")
-    def validate_actual(cls, value: float | None) -> float:
-        return round(value or 0, 2)
-
-    @field_validator("expected", mode="before")
-    def validate_scenario(cls, value: float | None) -> float:
-        return round(value or 0, 2)
+    @classmethod
+    def from_values(
+        cls,
+        *,
+        actual: float | None,
+        expected: float | None,
+        direction: ComparePercentDirection,
+    ) -> Self:
+        return cls(
+            actual=normalize_metric(actual),
+            expected=normalize_metric(expected),
+            direction=direction,
+        )
 
 
 MAP_METRIC_KEY_TO_COMPARE_PERCENT_DIRECTION: dict[

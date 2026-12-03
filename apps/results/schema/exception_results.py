@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
-from tools.schema.database import DatabaseSchema
-from tools.schema.query import QuerySchema
+from apps.shared.schema.database import DatabaseSchema
+from apps.shared.schema.query import QuerySchema
 
 
 class ExceptionResult(DatabaseSchema):

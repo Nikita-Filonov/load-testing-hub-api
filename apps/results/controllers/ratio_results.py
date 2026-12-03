@@ -22,4 +22,4 @@ async def get_ratio_result(
 async def create_ratio_result(
     request: CreateRatioResultRequest, service: RatioResultsService
 ):
-    await service.create(fields=request.model_dump(mode="json"))
+    await service.create(fields=request.to_fields())

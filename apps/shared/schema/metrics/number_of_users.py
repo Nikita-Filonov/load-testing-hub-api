@@ -1,11 +1,12 @@
 from pydantic import Field, field_validator
 
-from tools.schema.database import DatabaseSchema
+from apps.shared.schema.database import DatabaseSchema
+from core.metrics import normalize_metric
 
 
 class NumberOfUsersSchema(DatabaseSchema):
     number_of_users: float = Field(alias="numberOfUsers")
 
-    @field_validator("number_of_users", mode='before')
+    @field_validator("number_of_users", mode="before")
     def validate_number_of_users(cls, value: float | None) -> float:
-        return round(value or 0, 2)
+        return normalize_metric(value)

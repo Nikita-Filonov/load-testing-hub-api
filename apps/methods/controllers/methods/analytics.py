@@ -17,15 +17,15 @@ from apps.analytics.schema.analytics.response_times_analytics import (
     GetResponseTimesAnalyticsResponse,
 )
 from apps.methods.schema.methods.analytics import GetMethodDetailsAnalyticsQuery
+from apps.shared.analytics import to_analytics_period
 from services.analytics.methods import MethodAnalyticsService
-from services.analytics.scope import AnalyticsPeriod
 
 
 async def get_method_details_percentiles_analytics(
     query: GetMethodDetailsAnalyticsQuery,
     service: MethodAnalyticsService,
 ) -> GetPercentilesAnalyticsResponse:
-    period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
+    period = to_analytics_period(query)
     results = await service.list_series(
         period=period, method=query.method, protocol=query.protocol
     )
@@ -36,7 +36,7 @@ async def get_method_details_number_of_requests_analytics(
     query: GetMethodDetailsAnalyticsQuery,
     service: MethodAnalyticsService,
 ) -> GetNumberOfRequestsAnalyticsResponse:
-    period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
+    period = to_analytics_period(query)
     results = await service.list_series(
         period=period, method=query.method, protocol=query.protocol
     )
@@ -47,7 +47,7 @@ async def get_method_details_requests_per_second_analytics(
     query: GetMethodDetailsAnalyticsQuery,
     service: MethodAnalyticsService,
 ) -> GetRequestsPerSecondAnalyticsResponse:
-    period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
+    period = to_analytics_period(query)
     results = await service.list_series(
         period=period, method=query.method, protocol=query.protocol
     )
@@ -58,7 +58,7 @@ async def get_method_details_response_times_analytics(
     query: GetMethodDetailsAnalyticsQuery,
     service: MethodAnalyticsService,
 ) -> GetResponseTimesAnalyticsResponse:
-    period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
+    period = to_analytics_period(query)
     results = await service.list_series(
         period=period, method=query.method, protocol=query.protocol
     )

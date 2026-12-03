@@ -2,8 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from services.comparisons.compare import LoadTestResultCompare
-from tools.schema.query import QuerySchema
+from apps.compares.schema.compare import LoadTestResultCompare
+from apps.shared.schema.query import QuerySchema
 
 
 class GetCompareAveragesWithScenarioQuery(QuerySchema):

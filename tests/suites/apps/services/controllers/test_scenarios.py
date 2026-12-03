@@ -1,7 +1,11 @@
 from types import SimpleNamespace
 
 from apps.services.controllers.scenarios import create_scenario, delete_scenario
-from apps.services.schema.scenarios import CreateScenarioRequest, ScenarioTag
+from apps.services.schema.scenarios import (
+    CreateScenarioRequest,
+    ScenarioTag,
+    UpdateScenarioRequest,
+)
 from services.catalog.scenarios import ScenarioService
 
 
@@ -44,3 +48,43 @@ async def test_delete_scenario_clears_its_results(
         load_test_results_repository,
     ):
         repository.delete.assert_awaited_once_with(scenario_id=12)
+
+
+def test_scenario_patch_preserves_nested_ratio_field_presence() -> None:
+    payload = {
+        "ratioTotal": [
+            {
+                "name": "checkout_user",
+                "ratio": 1,
+                "tasks": [
+                    {
+                        "id": "5aa592a1-b448-427a-a8de-11dc163787ff",
+                        "name": "get_checkout",
+                        "ratio": 1,
+                        "tasks": [],
+                    }
+                ],
+            }
+        ],
+        "ratioPerClass": None,
+    }
+
+    patch = UpdateScenarioRequest.model_validate(payload).to_fields()
+
+    assert patch == {
+        "ratio_total": [
+            {
+                "name": "CheckoutUser",
+                "ratio": 1,
+                "tasks": [
+                    {
+                        "id": "5aa592a1-b448-427a-a8de-11dc163787ff",
+                        "name": "GetCheckout",
+                        "ratio": 1,
+                        "tasks": [],
+                    }
+                ],
+            }
+        ],
+        "ratio_per_class": None,
+    }

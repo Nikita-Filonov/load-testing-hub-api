@@ -1,11 +1,12 @@
 import pytest
 
-from services.comparisons.compare_metric import (
+from apps.compares.schema.compare import CompareMetric as CompareMetricSchema
+from core.comparisons.compare_metric import (
     MAP_METRIC_KEY_TO_COMPARE_PERCENT_DIRECTION,
     CompareMetric,
 )
-from services.comparisons.scoring import ComparePercentDirection
-from tools.schema.metrics.base import MetricKey
+from core.comparisons.scoring import ComparePercentDirection
+from core.metrics import MetricKey
 
 
 def test_metric_directions_cover_all_metrics() -> None:
@@ -41,11 +42,11 @@ def test_metric_directions_cover_all_metrics() -> None:
 def test_comparison_normalizes_inputs_before_scoring_and_serializes_only_public_fields(
     actual: float | None, expected: float | None, payload: dict[str, float]
 ) -> None:
-    metric = CompareMetric.model_validate(
-        {
-            "actual": actual,
-            "expected": expected,
-            "direction": ComparePercentDirection.HIGHER_IS_BETTER,
-        }
+    metric = CompareMetric.from_values(
+        actual=actual,
+        expected=expected,
+        direction=ComparePercentDirection.HIGHER_IS_BETTER,
     )
-    assert metric.model_dump(by_alias=True) == payload
+    assert (
+        CompareMetricSchema.model_validate(metric).model_dump(by_alias=True) == payload
+    )

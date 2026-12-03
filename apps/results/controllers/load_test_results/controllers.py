@@ -12,7 +12,7 @@ async def create_load_test_result(
     request: CreateLoadTestResultRequest,
     service: RunResultsService,
 ) -> GetLoadTestResultDetailsResponse:
-    return to_run_details(item=await service.create(fields=request.model_dump()))
+    return to_run_details(item=await service.create(fields=request.to_fields()))
 
 
 async def delete_load_test_result(
@@ -30,6 +30,6 @@ async def update_load_test_result(
     result = await service.update(
         result_id=load_test_result_id,
         scenario_id=query.scenario_id,
-        fields=request.model_dump(exclude_unset=True),
+        fields=request.to_fields(),
     )
     return to_run_details(item=result)

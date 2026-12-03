@@ -1,5 +1,6 @@
 from sqlalchemy import update
 
+from core.catalog.scenario_settings import ScenarioSettingsPatch
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import ScenarioSettingsModel
 from infrastructure.postgres.repositories.settings import SettingsRepository
@@ -12,7 +13,7 @@ class ScenarioSettingsRepository(SettingsRepository[ScenarioSettingsModel]):
         return await self.get_or_create_by_primary_key(scenario_id=scenario_id)
 
     async def update(
-        self, scenario_id: int, data: dict
+        self, scenario_id: int, data: ScenarioSettingsPatch
     ) -> ScenarioSettingsModel:
         statement = (
             update(self.model)

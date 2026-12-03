@@ -1,14 +1,15 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from core.results.fields import NewMethodResult
 from infrastructure.postgres.models import MethodResultsModel
 from infrastructure.postgres.repositories.compare_settings import (
     CompareSettingsRepository,
 )
 from infrastructure.postgres.repositories.method_results import MethodResultsRepository
-from services.comparisons.configuration import CompareSettings
+from services.comparisons.settings import load_comparison_settings
 from services.results.summaries import get_method_result_summary_compare
-from services.results.summary_schema import MethodResultSummaryCompare
+from services.results.summary import MethodResultSummaryCompare
 
 
 @dataclass(frozen=True)
@@ -35,7 +36,7 @@ class MethodResultsService:
         )
 
     async def create(
-        self, load_test_result_id: int, rows: list[dict]
+        self, load_test_result_id: int, rows: Sequence[NewMethodResult]
     ) -> Sequence[MethodResultsModel]:
         await self._results.create_multiple(
             data=[{**row, "load_test_result_id": load_test_result_id} for row in rows]
@@ -53,8 +54,8 @@ class MethodResultsService:
             service_id=result.service_id,
             scenario_id=scenario_id,
         )
-        settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(service_id=result.service_id)
+        settings = await load_comparison_settings(
+            self._compare_settings, service_id=result.service_id
         )
         averages = await self._results.get_averages(
             method=result.method,

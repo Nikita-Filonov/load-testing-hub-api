@@ -8,11 +8,11 @@ from apps.compares.schema.compares.compare_results_history.base import (
 from apps.compares.schema.compares.compare_results_history.compare_method_results_history import (
     GetCompareMethodResultsHistoryQuery,
 )
+from apps.shared.schema.metrics.number_of_requests import NumberOfRequestsSchema
+from apps.shared.schema.metrics.number_of_users import NumberOfUsersSchema
+from apps.shared.schema.metrics.requests_per_second import RequestsPerSecondSchema
+from apps.shared.schema.metrics.response_times import ResponseTimesSchema
 from services.comparisons.history import ComparisonHistoryService
-from tools.schema.metrics.number_of_requests import NumberOfRequestsSchema
-from tools.schema.metrics.number_of_users import NumberOfUsersSchema
-from tools.schema.metrics.requests_per_second import RequestsPerSecondSchema
-from tools.schema.metrics.response_times import ResponseTimesSchema
 
 
 async def get_compare_method_results_history_response_times(

@@ -1,5 +1,6 @@
 from sqlalchemy import insert, select
 
+from core.results.ratios import NewRatioResult
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import RatioResultsModel
 from infrastructure.postgres.repositories.base import BasePostgresRepository
@@ -16,7 +17,7 @@ class RatioResultsRepository(BasePostgresRepository[RatioResultsModel]):
         )
         return await self.session.scalar(statement)
 
-    async def create(self, data: dict) -> RatioResultsModel:
+    async def create(self, data: NewRatioResult) -> RatioResultsModel:
         statement = insert(self.model).values(**data).returning(self.model)
         return (await self.session.execute(statement)).scalar_one()
 

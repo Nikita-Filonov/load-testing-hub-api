@@ -1,3 +1,11 @@
+from core.comparisons.compare import (
+    BuildBaseCompareParams,
+    BuildMethodResultCompare,
+    LoadTestResultCompare,
+    MethodResultCompare,
+)
+from core.comparisons.configuration import CompareSettings
+from core.comparisons.context import CompareSettingsContext
 from infrastructure.postgres.models import (
     LoadTestResultsModel,
     MethodResultsModel,
@@ -6,16 +14,8 @@ from infrastructure.postgres.repositories.load_test_results import (
     LoadTestResultsAverages,
 )
 from infrastructure.postgres.repositories.method_results import MethodResultsAverages
-from services.comparisons.compare import (
-    BuildBaseCompareParams,
-    BuildMethodResultCompare,
-)
-from services.comparisons.configuration import CompareSettings
-from services.comparisons.context import CompareSettingsContext
-from services.results.summary_schema import (
-    LoadTestResultCompareSimple,
+from services.results.summary import (
     LoadTestResultSummaryCompare,
-    MethodResultCompareSimple,
     MethodResultSummaryCompare,
 )
 
@@ -30,7 +30,7 @@ def get_load_test_result_summary_compare(
 
     return LoadTestResultSummaryCompare(
         previous_id=getattr(previous_result, "id", None),
-        compare_with_average=LoadTestResultCompareSimple.build(
+        compare_with_average=LoadTestResultCompare.build(
             params=BuildBaseCompareParams(
                 context=CompareSettingsContext.COMPARE_WITH_AVERAGE,
                 settings=settings,
@@ -38,7 +38,7 @@ def get_load_test_result_summary_compare(
                 expected_instance=load_test_result_averages,
             ),
         ),
-        compare_with_previous=LoadTestResultCompareSimple.build(
+        compare_with_previous=LoadTestResultCompare.build(
             params=BuildBaseCompareParams(
                 context=CompareSettingsContext.COMPARE_WITH_PREVIOUS,
                 settings=settings,
@@ -58,7 +58,7 @@ def get_method_result_summary_compare(
     settings = compare_settings
 
     return MethodResultSummaryCompare(
-        compare_with_average=MethodResultCompareSimple.build(
+        compare_with_average=MethodResultCompare.build(
             params=BuildMethodResultCompare(
                 method=result.method,
                 context=CompareSettingsContext.COMPARE_WITH_AVERAGE,
@@ -68,7 +68,7 @@ def get_method_result_summary_compare(
                 expected_instance=method_result_averages,
             ),
         ),
-        compare_with_previous=MethodResultCompareSimple.build(
+        compare_with_previous=MethodResultCompare.build(
             params=BuildMethodResultCompare(
                 method=result.method,
                 context=CompareSettingsContext.COMPARE_WITH_PREVIOUS,

@@ -1,11 +1,10 @@
 from pydantic import BaseModel
 
-from tools.schema.metrics.base import MetricsSchema
-from tools.schema.metrics.number_of_users import NumberOfUsersSchema
+from apps.shared.schema.metrics.base import MetricsSchema
+from apps.shared.schema.metrics.number_of_users import NumberOfUsersSchema
 
 
-class AverageAnalytics(MetricsSchema, NumberOfUsersSchema):
-    ...
+class AverageAnalytics(MetricsSchema, NumberOfUsersSchema): ...
 
 
 class GetAverageAnalyticsResponse(BaseModel):

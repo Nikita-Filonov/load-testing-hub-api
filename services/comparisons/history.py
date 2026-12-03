@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from core.protocols import short_method_name
 from infrastructure.postgres.models import (
     LoadTestResultsHistoryModel,
     LoadTestResultsModel,
@@ -17,7 +18,6 @@ from infrastructure.postgres.repositories.method_results import MethodResultsRep
 from infrastructure.postgres.repositories.method_results_history import (
     MethodResultsHistoryRepository,
 )
-from tools.protocols import short_method_name
 
 
 @dataclass(frozen=True)

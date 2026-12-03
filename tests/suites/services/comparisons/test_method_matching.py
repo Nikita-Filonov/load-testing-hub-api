@@ -1,6 +1,6 @@
 from collections.abc import Callable
 
-from services.comparisons.configuration import CompareSettings
+from core.comparisons.configuration import CompareSettings
 from services.comparisons.runs import compare_run_with_reference
 from services.comparisons.summary import summarize_run_comparisons
 from tests.fixtures.domain import Record

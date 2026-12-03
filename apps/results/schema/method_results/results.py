@@ -1,11 +1,12 @@
 from pydantic import BaseModel, Field
 
-from services.results.summary_schema import MethodResultSummaryCompare
-from tools.protocols import ProtocolType
-from tools.schema.database import DatabaseSchema
-from tools.schema.metrics.base import MetricsSchema
-from tools.schema.metrics.content_length import ContentLengthSchema
-from tools.schema.query import QuerySchema
+from apps.results.schema.summary import MethodResultSummaryCompare
+from apps.shared.schema.database import DatabaseSchema
+from apps.shared.schema.metrics.base import MetricsSchema
+from apps.shared.schema.metrics.content_length import ContentLengthSchema
+from apps.shared.schema.query import QuerySchema
+from core.protocols import ProtocolType
+from core.results.fields import NewMethodResult
 
 
 class ShortMethodResult(DatabaseSchema):
@@ -26,6 +27,16 @@ class CreateMethodResult(MetricsSchema, ContentLengthSchema):
     protocol: ProtocolType
     service_id: int = Field(alias="serviceId")
     scenario_id: int = Field(alias="scenarioId")
+
+    def to_fields(self) -> NewMethodResult:
+        return NewMethodResult(
+            method=self.method,
+            protocol=self.protocol.value,
+            service_id=self.service_id,
+            scenario_id=self.scenario_id,
+            average_content_length=self.average_content_length,
+            **self.to_metrics(),
+        )
 
 
 class GetMethodResultsQuery(QuerySchema):

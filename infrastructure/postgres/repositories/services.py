@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from sqlalchemy import Select, insert, select, update
 from sqlalchemy.orm import undefer
 
+from core.catalog.fields import NewService, ServicePatch
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import ServicesModel
 from infrastructure.postgres.models.base.status import ModelStatus
@@ -32,7 +33,7 @@ class ServicesRepository(BasePostgresRepository[ServicesModel]):
         statement = self._active_services_with_counts().order_by(self.model.id)
         return (await self.session.scalars(statement)).all()
 
-    async def create(self, data: dict) -> ServicesModel:
+    async def create(self, data: NewService) -> ServicesModel:
         statement = insert(self.model).values(**data).returning(self.model.id)
         service_id = (await self.session.execute(statement)).scalar_one()
         return (
@@ -41,7 +42,7 @@ class ServicesRepository(BasePostgresRepository[ServicesModel]):
             )
         ).one()
 
-    async def update(self, service_id: int, data: dict) -> ServicesModel | None:
+    async def update(self, service_id: int, data: ServicePatch) -> ServicesModel | None:
         statement = (
             update(self.model)
             .where(self.model.id == service_id, self.model.status == ModelStatus.ACTIVE)

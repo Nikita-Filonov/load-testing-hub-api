@@ -2,9 +2,9 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from services.comparisons.compare import LoadTestResultCompare, MethodResultCompare
-from tools.schema.database import DatabaseSchema
-from tools.schema.query import QuerySchema
+from apps.compares.schema.compare import LoadTestResultCompare, MethodResultCompare
+from apps.shared.schema.database import DatabaseSchema
+from apps.shared.schema.query import QuerySchema
 
 
 class CompareResultWithAverages(DatabaseSchema):

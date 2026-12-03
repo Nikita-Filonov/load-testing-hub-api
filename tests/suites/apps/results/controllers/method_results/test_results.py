@@ -109,10 +109,8 @@ async def test_method_result_details_compare_average_and_previous(
         scenario_id=12,
     )
     assert response.details.id == 21
-    assert (
-        response.details.compare.compare_with_previous.requests_per_second.expected
-        == 80
-    )
-    assert (
-        response.details.compare.compare_with_average.requests_per_second.expected == 90
-    )
+    previous = response.details.compare.compare_with_previous.model_dump(by_alias=True)
+    average = response.details.compare.compare_with_average.model_dump(by_alias=True)
+    assert previous["compare"] == 12.5
+    assert average["compare"] == 5.55
+    assert "requestsPerSecond" not in average

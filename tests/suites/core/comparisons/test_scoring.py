@@ -1,6 +1,6 @@
 import pytest
 
-from services.comparisons.scoring import (
+from core.comparisons.scoring import (
     ComparePercentDirection,
     ComparePercentWithWeight,
     get_compare_percent,

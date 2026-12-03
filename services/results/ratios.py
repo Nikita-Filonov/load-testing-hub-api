@@ -1,3 +1,4 @@
+from core.results.ratios import NewRatioResult
 from infrastructure.postgres.models import RatioResultsModel
 from infrastructure.postgres.repositories.ratio_results import RatioResultsRepository
 
@@ -11,5 +12,5 @@ class RatioResultsService:
             load_test_result_id=load_test_result_id
         )
 
-    async def create(self, fields: dict) -> None:
+    async def create(self, fields: NewRatioResult) -> None:
         await self._results.create(data=fields)

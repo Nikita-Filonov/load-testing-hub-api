@@ -17,9 +17,9 @@ from apps.results.schema.load_test_results.results import (
     UpdateLoadTestResultQuery,
     UpdateLoadTestResultRequest,
 )
+from core.pagination import Page
 from services.results.runs import RunResultsService
 from tests.fixtures.domain import END, START, Record, metric_values
-from tools.pagination import Page
 
 
 def _list_query(limit: int = 1, offset: int = 0) -> GetLoadTestResultsQuery:
@@ -108,9 +108,9 @@ async def test_result_details_include_average_and_previous_comparison(
     assert response.details.id == 11
     assert response.details.duration == 3600
     assert response.details.compare.previous_id == 10
-    assert (
-        response.details.compare.compare_with_average.requests_per_second.expected == 80
-    )
+    average = response.details.compare.compare_with_average.model_dump(by_alias=True)
+    assert average["compare"] == 12.5
+    assert "requestsPerSecond" not in average
 
 
 async def test_result_create_update_and_delete_use_expected_repository_calls(

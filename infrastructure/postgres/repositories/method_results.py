@@ -6,33 +6,22 @@ from typing import Sequence
 from sqlalchemy import ColumnElement, func, select, tuple_, update
 from sqlalchemy.orm import joinedload
 
+from core.protocols import MethodKey
+from core.results.fields import MethodResultRow
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import MethodResultsModel
 from infrastructure.postgres.models.base.content_length import (
     ContentLengthModelAverages,
-    ContentLengthModelDict,
 )
 from infrastructure.postgres.models.base.metrics import (
     MetricsModelAverages,
-    MetricsModelDict,
 )
 from infrastructure.postgres.models.base.status import ModelStatus
 from infrastructure.postgres.repositories.base import BasePostgresRepository
-from tools.protocols import MethodKey
 
 
 @dataclass
 class MethodResultsAverages(MetricsModelAverages, ContentLengthModelAverages): ...
-
-
-class CreateMethodResultsModelDict(MetricsModelDict, ContentLengthModelDict):
-    method: str
-    protocol: str
-    created_at: datetime
-
-    service_id: int
-    scenario_id: int
-    load_test_result_id: int
 
 
 class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
@@ -62,7 +51,7 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         )
         await self.session.execute(statement)
 
-    async def create_multiple(self, data: list[dict]) -> None:
+    async def create_multiple(self, data: Sequence[MethodResultRow]) -> None:
         self.session.add_all([self.model(**row) for row in data])
         await self.session.flush()
 
@@ -75,7 +64,9 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         start_datetime: datetime | None = None,
         protocol: str | None = None,
     ) -> Sequence[MethodResultsModel]:
-        filters: tuple[ColumnElement[bool], ...] = (self.model.status == ModelStatus.ACTIVE,)
+        filters: tuple[ColumnElement[bool], ...] = (
+            self.model.status == ModelStatus.ACTIVE,
+        )
         if method:
             filters += (self.model.method == method,)
 

@@ -30,11 +30,11 @@ py-modules = ["config", "main"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["apps*", "services*", "infrastructure*", "tools*"]
+include = ["apps*", "core*", "services*", "infrastructure*"]
 
 [tool.mypy]
 python_version = "3.11"
-files = ["apps", "infrastructure", "services", "tools", "config.py", "main.py"]
+files = ["apps", "core", "infrastructure", "services", "config.py", "main.py"]
 plugins = ["pydantic.mypy"]
 check_untyped_defs = true
 warn_unused_ignores = true

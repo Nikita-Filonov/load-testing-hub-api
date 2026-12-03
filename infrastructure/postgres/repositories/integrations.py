@@ -2,6 +2,7 @@ from collections.abc import Sequence
 
 from sqlalchemy import ColumnElement, insert, select, update
 
+from core.integrations import IntegrationPatch, NewIntegration
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import IntegrationsModel
 from infrastructure.postgres.models.base.status import ModelStatus
@@ -29,11 +30,13 @@ class IntegrationsRepository(BasePostgresRepository[IntegrationsModel]):
         )
         return (await self.session.scalars(statement)).all()
 
-    async def create(self, data: dict) -> IntegrationsModel:
+    async def create(self, data: NewIntegration) -> IntegrationsModel:
         statement = insert(self.model).values(**data).returning(self.model)
         return (await self.session.execute(statement)).scalar_one()
 
-    async def update(self, integration_id: int, data: dict) -> IntegrationsModel | None:
+    async def update(
+        self, integration_id: int, data: IntegrationPatch
+    ) -> IntegrationsModel | None:
         statement = (
             update(self.model)
             .where(

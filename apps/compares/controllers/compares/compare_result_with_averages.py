@@ -1,4 +1,5 @@
 from apps.compares.schema.compares.compare_result_with_averages import (
+    CompareResultWithAverages,
     GetCompareResultWithAveragesQuery,
     GetCompareResultWithAveragesResponse,
 )
@@ -14,4 +15,6 @@ async def get_compare_result_with_averages(
         start_datetime=query.start_datetime,
         end_datetime=query.end_datetime,
     )
-    return GetCompareResultWithAveragesResponse(compare=compare)
+    return GetCompareResultWithAveragesResponse(
+        compare=CompareResultWithAverages.model_validate(compare)
+    )

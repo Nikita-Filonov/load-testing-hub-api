@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 
+from core.results.history import HistorySample
 from infrastructure.postgres.models import (
     LoadTestResultsHistoryModel,
     MethodResultsHistoryModel,
@@ -10,7 +11,6 @@ from infrastructure.postgres.repositories.load_test_results_history import (
 from infrastructure.postgres.repositories.method_results_history import (
     MethodResultsHistoryRepository,
 )
-from tools.history import HistorySample
 
 
 class ResultsHistoryService:

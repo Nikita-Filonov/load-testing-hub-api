@@ -2,11 +2,11 @@ from types import SimpleNamespace
 
 import pytest
 
+from core.comparisons.configuration import CompareSettings
 from infrastructure.postgres.models.compare_settings import (
     get_default_compare_settings_highlight_threshold_dict,
     get_default_compare_settings_weights_dict,
 )
-from services.comparisons.configuration import CompareSettings
 from services.comparisons.runs import RunComparisonService
 from services.comparisons.scenarios import ScenarioComparisonService
 
@@ -15,12 +15,10 @@ from services.comparisons.scenarios import ScenarioComparisonService
 def comparison_settings() -> CompareSettings:
     thresholds = get_default_compare_settings_highlight_threshold_dict()
     thresholds["compare_with_average"] = 20
-    return CompareSettings.model_validate(
-        {
-            "service_id": 7,
-            "weights": get_default_compare_settings_weights_dict(),
-            "highlight_threshold": thresholds,
-        }
+    return CompareSettings(
+        service_id=7,
+        weights=dict(get_default_compare_settings_weights_dict()),
+        highlight_threshold=dict(thresholds),
     )
 
 

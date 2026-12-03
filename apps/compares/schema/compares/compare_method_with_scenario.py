@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 
+from apps.compares.schema.compare import MethodResultCompare
 from apps.methods.schema.methods.schema import GetMethodDetailsQuery
-from services.comparisons.compare import MethodResultCompare
 
 
 class GetCompareMethodWithScenarioQuery(GetMethodDetailsQuery):

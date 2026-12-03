@@ -1,6 +1,7 @@
 from pydantic import Field, field_validator
 
-from tools.schema.database import DatabaseSchema
+from apps.shared.schema.database import DatabaseSchema
+from core.metrics import normalize_metric
 
 
 class ResponseTimesSchema(DatabaseSchema):
@@ -10,11 +11,11 @@ class ResponseTimesSchema(DatabaseSchema):
     average_response_time: float = Field(alias="averageResponseTime")
 
     @field_validator(
-        'max_response_time',
-        'min_response_time',
-        'median_response_time',
-        'average_response_time',
-        mode='before'
+        "max_response_time",
+        "min_response_time",
+        "median_response_time",
+        "average_response_time",
+        mode="before",
     )
     def validate_response_times(cls, value: float | None) -> float:
-        return round(value or 0, 2)
+        return normalize_metric(value)

@@ -1,5 +1,6 @@
 from sqlalchemy import update
 
+from core.comparisons.fields import CompareSettingsPatch
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import CompareSettingsModel
 from infrastructure.postgres.repositories.settings import SettingsRepository
@@ -11,7 +12,9 @@ class CompareSettingsRepository(SettingsRepository[CompareSettingsModel]):
     async def get_or_create(self, service_id: int) -> CompareSettingsModel:
         return await self.get_or_create_by_primary_key(service_id=service_id)
 
-    async def update(self, service_id: int, data: dict) -> CompareSettingsModel:
+    async def update(
+        self, service_id: int, data: CompareSettingsPatch
+    ) -> CompareSettingsModel:
         statement = (
             update(self.model)
             .where(self.model.service_id == service_id)

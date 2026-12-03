@@ -2,6 +2,15 @@ from collections import defaultdict, deque
 from datetime import datetime
 from typing import Sequence
 
+from core.comparisons.compare import (
+    BuildBaseCompareParams,
+    BuildMethodResultCompare,
+    LoadTestResultCompare,
+    MethodResultCompare,
+)
+from core.comparisons.configuration import CompareSettings
+from core.comparisons.context import CompareSettingsContext
+from core.protocols import MethodKey
 from infrastructure.postgres.models import (
     LoadTestResultsModel,
     MethodResultsModel,
@@ -16,21 +25,13 @@ from infrastructure.postgres.repositories.method_results import (
     MethodResultsAverages,
     MethodResultsRepository,
 )
-from services.comparisons.compare import (
-    BuildBaseCompareParams,
-    BuildMethodResultCompare,
-    LoadTestResultCompare,
-    MethodResultCompare,
-)
-from services.comparisons.configuration import CompareSettings
-from services.comparisons.context import CompareSettingsContext
 from services.comparisons.outcomes import (
     RunComparisonMetrics,
     RunComparisonReference,
     RunComparisonResult,
 )
+from services.comparisons.settings import load_comparison_settings
 from services.comparisons.summary import summarize_run_comparisons
-from tools.protocols import MethodKey
 
 
 def _compare_method_with_run(
@@ -135,10 +136,8 @@ class RunComparisonService:
             load_test_result_ids=reference_ids
         )
 
-        compare_settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(
-                service_id=load_test_result.service_id
-            )
+        compare_settings = await load_comparison_settings(
+            self._compare_settings, service_id=load_test_result.service_id
         )
 
         compares = [
@@ -190,10 +189,8 @@ class RunComparisonService:
             )
         )
 
-        compare_settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(
-                service_id=load_test_result.service_id
-            )
+        compare_settings = await load_comparison_settings(
+            self._compare_settings, service_id=load_test_result.service_id
         )
 
         return RunComparisonMetrics(

@@ -1,21 +1,11 @@
 from collections.abc import Sequence
-from typing import TypedDict
 
 from sqlalchemy import select
 
+from core.results.fields import ExceptionResultRow
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import ExceptionResultsModel
 from infrastructure.postgres.repositories.base import BasePostgresRepository
-
-
-class ExceptionResultFields(TypedDict):
-    message: str
-    details: str
-    number_of_exceptions: int
-
-
-class CreateExceptionResultsModelDict(ExceptionResultFields):
-    load_test_result_id: int
 
 
 class ExceptionResultsRepository(BasePostgresRepository[ExceptionResultsModel]):
@@ -32,9 +22,7 @@ class ExceptionResultsRepository(BasePostgresRepository[ExceptionResultsModel]):
         )
         return (await self.session.scalars(statement)).all()
 
-    async def create_multiple(
-        self, data: list[CreateExceptionResultsModelDict]
-    ) -> None:
+    async def create_multiple(self, data: Sequence[ExceptionResultRow]) -> None:
         self.session.add_all([self.model(**row) for row in data])
         await self.session.flush()
 

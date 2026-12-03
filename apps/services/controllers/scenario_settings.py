@@ -20,9 +20,7 @@ async def update_scenario_settings(
     request: UpdateScenarioSettingsRequest,
     service: ScenarioSettingsService,
 ) -> GetScenarioSettingsResponse:
-    settings = await service.update(
-        scenario_id=scenario_id, fields=request.model_dump(exclude_unset=True)
-    )
+    settings = await service.update(scenario_id=scenario_id, fields=request.to_fields())
     return GetScenarioSettingsResponse(
         settings=ScenarioSettings.model_validate(settings)
     )

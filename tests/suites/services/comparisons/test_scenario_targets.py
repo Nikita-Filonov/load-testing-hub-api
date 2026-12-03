@@ -2,9 +2,9 @@ from types import SimpleNamespace
 
 import pytest
 
+from core.protocols import ProtocolType
 from services.comparisons.scenarios import ScenarioComparisonService
 from tests.fixtures.domain import END, START, Record, metric_values
-from tools.protocols import ProtocolType
 
 
 @pytest.mark.parametrize(

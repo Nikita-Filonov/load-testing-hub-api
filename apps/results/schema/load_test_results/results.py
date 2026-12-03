@@ -2,17 +2,18 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, computed_field
 
+from apps.results.schema.summary import LoadTestResultSummaryCompare
 from apps.services.schema.scenarios import Scenario
 from apps.services.schema.services import ShortService
-from services.results.summary_schema import LoadTestResultSummaryCompare
-from tools.schema.database import DatabaseSchema
-from tools.schema.metrics.base import MetricsSchema
-from tools.schema.metrics.number_of_requests import NumberOfRequestsSchema
-from tools.schema.metrics.number_of_users import NumberOfUsersSchema
-from tools.schema.metrics.percentiles import PercentilesSchema
-from tools.schema.metrics.requests_per_second import RequestsPerSecondSchema
-from tools.schema.metrics.response_times import ResponseTimesSchema
-from tools.schema.query import QuerySchema
+from apps.shared.schema.database import DatabaseSchema
+from apps.shared.schema.metrics.base import MetricsSchema
+from apps.shared.schema.metrics.number_of_requests import NumberOfRequestsSchema
+from apps.shared.schema.metrics.number_of_users import NumberOfUsersSchema
+from apps.shared.schema.metrics.percentiles import PercentilesSchema
+from apps.shared.schema.metrics.requests_per_second import RequestsPerSecondSchema
+from apps.shared.schema.metrics.response_times import ResponseTimesSchema
+from apps.shared.schema.query import QuerySchema
+from core.results.fields import NewRunResult, RunResultPatch
 
 
 class ShortLoadTestResult(DatabaseSchema):
@@ -84,9 +85,29 @@ class CreateLoadTestResultRequest(MetricsSchema, NumberOfUsersSchema):
     load_tests_ci_job_url: str | None = Field(alias="loadTestsCIJobUrl")
     load_tests_ci_pipeline_url: str | None = Field(alias="loadTestsCIPipelineUrl")
 
+    def to_fields(self) -> NewRunResult:
+        return NewRunResult(
+            service_id=self.service_id,
+            scenario_id=self.scenario_id,
+            started_at=self.started_at,
+            finished_at=self.finished_at,
+            trigger_ci_job_url=self.trigger_ci_job_url,
+            trigger_ci_pipeline_url=self.trigger_ci_pipeline_url,
+            trigger_ci_project_version=self.trigger_ci_project_version,
+            load_tests_ci_job_url=self.load_tests_ci_job_url,
+            load_tests_ci_pipeline_url=self.load_tests_ci_pipeline_url,
+            number_of_users=self.number_of_users,
+            **self.to_metrics(),
+        )
+
 
 class UpdateLoadTestResultQuery(GetLoadTestResultDetailsQuery): ...
 
 
 class UpdateLoadTestResultRequest(BaseModel):
     comment: str | None = Field(default=None, max_length=250)
+
+    def to_fields(self) -> RunResultPatch:
+        if "comment" in self.model_fields_set:
+            return RunResultPatch(comment=self.comment)
+        return RunResultPatch()

@@ -9,14 +9,14 @@ from apps.methods.schema.methods.schema import (
     MethodDetails,
     ShortMethod,
 )
+from apps.shared.analytics import to_analytics_period
 from services.analytics.methods import MethodAnalyticsService
-from services.analytics.scope import AnalyticsPeriod
 
 
 async def get_methods(
     query: GetMethodsQuery, service: MethodAnalyticsService
 ) -> GetMethodsResponse:
-    period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
+    period = to_analytics_period(query)
     averages = await service.list_averages(
         period=period, method=query.method, protocol=query.protocol
     )
@@ -55,7 +55,7 @@ async def get_short_methods(
 async def get_method_details(
     query: GetMethodDetailsQuery, service: MethodAnalyticsService
 ) -> GetMethodDetailsResponse:
-    period = AnalyticsPeriod(**query.model_dump(exclude={"method", "protocol"}))
+    period = to_analytics_period(query)
     averages = await service.get_average(
         period=period, method=query.method, protocol=query.protocol
     )

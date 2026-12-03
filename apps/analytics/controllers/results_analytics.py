@@ -17,15 +17,15 @@ from apps.analytics.schema.analytics.response_times_analytics import (
     GetResponseTimesAnalyticsResponse,
 )
 from apps.analytics.schema.results_analytics import GetResultsAnalyticsQuery
+from apps.shared.analytics import to_analytics_period
 from services.analytics.results import RunAnalyticsService
-from services.analytics.scope import AnalyticsPeriod
 
 
 async def get_results_percentiles_analytics(
     query: GetResultsAnalyticsQuery,
     service: RunAnalyticsService,
 ) -> GetPercentilesAnalyticsResponse:
-    results = await service.list(period=AnalyticsPeriod(**query.model_dump()))
+    results = await service.list(period=to_analytics_period(query))
     return build_percentiles_analytics(results=results)
 
 
@@ -33,7 +33,7 @@ async def get_results_number_of_requests_analytics(
     query: GetResultsAnalyticsQuery,
     service: RunAnalyticsService,
 ) -> GetNumberOfRequestsAnalyticsResponse:
-    results = await service.list(period=AnalyticsPeriod(**query.model_dump()))
+    results = await service.list(period=to_analytics_period(query))
     return build_number_of_requests_analytics(results=results)
 
 
@@ -41,7 +41,7 @@ async def get_results_requests_per_second_analytics(
     query: GetResultsAnalyticsQuery,
     service: RunAnalyticsService,
 ) -> GetRequestsPerSecondAnalyticsResponse:
-    results = await service.list(period=AnalyticsPeriod(**query.model_dump()))
+    results = await service.list(period=to_analytics_period(query))
     return build_requests_per_second_analytics(results=results)
 
 
@@ -49,5 +49,5 @@ async def get_results_response_times_analytics(
     query: GetResultsAnalyticsQuery,
     service: RunAnalyticsService,
 ) -> GetResponseTimesAnalyticsResponse:
-    results = await service.list(period=AnalyticsPeriod(**query.model_dump()))
+    results = await service.list(period=to_analytics_period(query))
     return build_response_times_analytics(results=results)

@@ -1,3 +1,4 @@
+from apps.compares.schema.compare import MethodResultCompare
 from apps.compares.schema.compares.compare_method_with_scenario import (
     GetCompareMethodWithScenarioQuery,
     GetCompareMethodWithScenarioResponse,
@@ -16,4 +17,6 @@ async def get_compare_method_with_scenario(
         start_datetime=query.start_datetime,
         end_datetime=query.end_datetime,
     )
-    return GetCompareMethodWithScenarioResponse(compare=compare)
+    return GetCompareMethodWithScenarioResponse(
+        compare=MethodResultCompare.model_validate(compare)
+    )

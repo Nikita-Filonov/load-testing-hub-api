@@ -1,25 +1,14 @@
 from dataclasses import dataclass
-from typing import TypedDict
 
 from sqlalchemy import Float
 from sqlalchemy.orm import Mapped, mapped_column
 
+from core.metrics import PercentilesFields
 from infrastructure.postgres.base import Base
 
 
-class PercentilesModelDict(TypedDict):
-    response_time_percentile_50: float
-    response_time_percentile_60: float
-    response_time_percentile_70: float
-    response_time_percentile_80: float
-    response_time_percentile_90: float
-    response_time_percentile_95: float
-    response_time_percentile_99: float
-    response_time_percentile_100: float
-
-
-def get_default_percentiles_model_dict() -> PercentilesModelDict:
-    return PercentilesModelDict(
+def get_default_percentiles_model_dict() -> PercentilesFields:
+    return PercentilesFields(
         response_time_percentile_50=0.0,
         response_time_percentile_60=0.0,
         response_time_percentile_70=0.0,

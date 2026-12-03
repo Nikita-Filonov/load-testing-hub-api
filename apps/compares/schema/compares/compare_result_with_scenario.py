@@ -1,9 +1,9 @@
 from pydantic import BaseModel, Field
 
+from apps.compares.schema.compare import LoadTestResultCompare, MethodResultCompare
 from apps.services.schema.scenarios import Scenario
-from services.comparisons.compare import LoadTestResultCompare, MethodResultCompare
-from tools.schema.database import DatabaseSchema
-from tools.schema.query import QuerySchema
+from apps.shared.schema.database import DatabaseSchema
+from apps.shared.schema.query import QuerySchema
 
 
 class CompareResultWithScenario(DatabaseSchema):

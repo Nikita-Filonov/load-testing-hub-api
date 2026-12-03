@@ -1,22 +1,14 @@
 from dataclasses import dataclass
-from typing import TypedDict
 
 from sqlalchemy import Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
+from core.metrics import NumberOfRequestsFields
 from infrastructure.postgres.base import Base
 
 
-class NumberOfRequestsModelDict(TypedDict):
-    number_of_requests: int
-    number_of_failures: int
-
-
-def get_default_number_of_requests_model_dict() -> NumberOfRequestsModelDict:
-    return NumberOfRequestsModelDict(
-        number_of_requests=0,
-        number_of_failures=0
-    )
+def get_default_number_of_requests_model_dict() -> NumberOfRequestsFields:
+    return NumberOfRequestsFields(number_of_requests=0, number_of_failures=0)
 
 
 @dataclass
@@ -35,8 +27,5 @@ class NumberOfRequestsModel(Base):
         nullable=False,
     )
     number_of_failures: Mapped[int] = mapped_column(
-        Integer,
-        name="number_of_failures",
-        default=0,
-        nullable=False
+        Integer, name="number_of_failures", default=0, nullable=False
     )

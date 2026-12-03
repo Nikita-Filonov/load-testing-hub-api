@@ -3,10 +3,10 @@ from typing import Sequence
 
 from sqlalchemy import select
 
+from core.results.history import HistorySample
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import LoadTestResultsHistoryModel
 from infrastructure.postgres.repositories.base import BasePostgresRepository
-from tools.history import HistorySample
 
 
 class LoadTestResultsHistoryRepository(

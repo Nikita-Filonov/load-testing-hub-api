@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 
+from core.catalog.fields import NewScenario, ScenarioPatch
 from infrastructure.postgres.models import ScenariosModel
 from infrastructure.postgres.repositories.load_test_results import (
     LoadTestResultsRepository,
@@ -31,12 +32,14 @@ class ScenarioService:
     async def list(self, service_id: int) -> Sequence[ScenariosModel]:
         return await self._scenarios.filter(service_id=service_id)
 
-    async def create(self, fields: dict) -> ScenariosModel:
+    async def create(self, fields: NewScenario) -> ScenariosModel:
         scenario = await self._scenarios.create(data=fields)
         await self._settings.get_or_create(scenario_id=scenario.id)
         return scenario
 
-    async def update(self, scenario_id: int, fields: dict) -> ScenariosModel | None:
+    async def update(
+        self, scenario_id: int, fields: ScenarioPatch
+    ) -> ScenariosModel | None:
         return await self._scenarios.update(scenario_id=scenario_id, data=fields)
 
     async def delete(self, scenario_id: int) -> None:

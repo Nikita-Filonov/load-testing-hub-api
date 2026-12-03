@@ -1,32 +1,22 @@
 from collections import defaultdict
 from typing import Sequence
 
-from infrastructure.postgres.models import (
-    LoadTestResultsModel,
-    MethodResultsModel,
-)
-from services.comparisons.compare import (
+from core.comparisons.compare import (
     BaseCompare,
     BuildBaseCompareParams,
     BuildMethodResultCompare,
     LoadTestResultCompare,
     MethodResultCompare,
 )
-from services.comparisons.configuration import CompareSettings
-from services.comparisons.context import CompareSettingsContext
+from core.comparisons.configuration import CompareSettings
+from core.comparisons.context import CompareSettingsContext
+from core.metrics import MetricKey
+from core.protocols import MethodKey
+from infrastructure.postgres.models import (
+    LoadTestResultsModel,
+    MethodResultsModel,
+)
 from services.comparisons.outcomes import RunComparisonMetrics, RunComparisonReference
-from tools.protocols import MethodKey
-from tools.schema.metrics.base import MetricKey, MetricsSchema
-from tools.schema.metrics.content_length import ContentLengthSchema
-from tools.schema.metrics.number_of_users import NumberOfUsersSchema
-
-
-class MethodResultCompareAverageSummary(MetricsSchema, ContentLengthSchema):
-    pass
-
-
-class LoadTestCompareAveragesSummary(MetricsSchema, NumberOfUsersSchema):
-    pass
 
 
 def _average_expected_metrics(
@@ -57,7 +47,7 @@ def _summarize_method(
             settings=settings,
             protocol=method_result.protocol,
             actual_instance=method_result,
-            expected_instance=MethodResultCompareAverageSummary(**averages),
+            expected_instance=averages,
         )
     )
 
@@ -77,7 +67,7 @@ def _summarize_run(
             context=CompareSettingsContext.COMPARE_RESULT_WITH_RESULTS,
             settings=settings,
             actual_instance=load_test_result,
-            expected_instance=LoadTestCompareAveragesSummary(**averages),
+            expected_instance=averages,
         )
     )
 

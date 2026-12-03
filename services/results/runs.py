@@ -1,6 +1,8 @@
 from dataclasses import asdict, dataclass
 from datetime import datetime
 
+from core.pagination import Page
+from core.results.fields import NewRunResult, RunResultPatch
 from infrastructure.postgres.models import LoadTestResultsModel
 from infrastructure.postgres.repositories.compare_settings import (
     CompareSettingsRepository,
@@ -9,10 +11,9 @@ from infrastructure.postgres.repositories.load_test_results import (
     LoadTestResultsRepository,
 )
 from infrastructure.postgres.repositories.method_results import MethodResultsRepository
-from services.comparisons.configuration import CompareSettings
+from services.comparisons.settings import load_comparison_settings
 from services.results.summaries import get_load_test_result_summary_compare
-from services.results.summary_schema import LoadTestResultSummaryCompare
-from tools.pagination import Page
+from services.results.summary import LoadTestResultSummaryCompare
 
 
 @dataclass(frozen=True)
@@ -46,8 +47,8 @@ class RunResultsService:
 
     async def list(self, filters: RunResultsFilter) -> Page[RunWithComparison]:
         page = await self._results.filter_with_pagination(**asdict(filters))
-        settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(service_id=filters.service_id)
+        settings = await load_comparison_settings(
+            self._compare_settings, service_id=filters.service_id
         )
         averages = await self._results.get_averages(
             service_id=filters.service_id, scenario_id=filters.scenario_id
@@ -60,9 +61,7 @@ class RunResultsService:
                 result=result,
                 compare=get_load_test_result_summary_compare(
                     result=result,
-                    previous_result=results[index + 1]
-                    if index + 1 < len(results)
-                    else None,
+                    previous_result=results[index + 1] if index + 1 < len(results) else None,
                     compare_settings=settings,
                     load_test_result_averages=averages,
                 ),
@@ -78,8 +77,8 @@ class RunResultsService:
             scenario_id=scenario_id,
             load_test_result_id=result_id,
         )
-        settings = CompareSettings.model_validate(
-            await self._compare_settings.get_or_create(service_id=result.service_id)
+        settings = await load_comparison_settings(
+            self._compare_settings, service_id=result.service_id
         )
         averages = await self._results.get_averages(
             service_id=result.service_id, scenario_id=scenario_id
@@ -92,12 +91,12 @@ class RunResultsService:
         )
         return RunWithComparison(result=result, compare=compare)
 
-    async def create(self, fields: dict) -> RunWithComparison:
+    async def create(self, fields: NewRunResult) -> RunWithComparison:
         result = await self._results.create(data=fields)
         return await self.get(result_id=result.id, scenario_id=result.scenario_id)
 
     async def update(
-        self, result_id: int, scenario_id: int | None, fields: dict
+        self, result_id: int, scenario_id: int | None, fields: RunResultPatch
     ) -> RunWithComparison:
         await self._results.update(load_test_result_id=result_id, data=fields)
         return await self.get(result_id=result_id, scenario_id=scenario_id)

@@ -5,6 +5,8 @@ from typing import Sequence
 from sqlalchemy import ColumnElement, func, insert, select, update
 from sqlalchemy.orm import joinedload
 
+from core.pagination import Page
+from core.results.fields import NewRunResult, RunResultPatch
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import LoadTestResultsModel
 from infrastructure.postgres.models.base.metrics import MetricsModelAverages
@@ -13,7 +15,6 @@ from infrastructure.postgres.models.base.number_of_users import (
 )
 from infrastructure.postgres.models.base.status import ModelStatus
 from infrastructure.postgres.repositories.base import BasePostgresRepository
-from tools.pagination import Page
 
 
 @dataclass
@@ -23,7 +24,7 @@ class LoadTestResultsAverages(MetricsModelAverages, NumberOfUsersModelAverages):
 class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
     model = LoadTestResultsModel
 
-    async def create(self, data: dict) -> LoadTestResultsModel:
+    async def create(self, data: NewRunResult) -> LoadTestResultsModel:
         statement = insert(self.model).values(**data).returning(self.model)
         return (await self.session.execute(statement)).scalar_one()
 
@@ -52,7 +53,7 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
         await self.session.execute(statement)
 
     async def update(
-        self, load_test_result_id: int, data: dict
+        self, load_test_result_id: int, data: RunResultPatch
     ) -> LoadTestResultsModel | None:
         statement = (
             update(self.model)
@@ -72,7 +73,9 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
         end_datetime: datetime | None = None,
         start_datetime: datetime | None = None,
     ) -> Sequence[LoadTestResultsModel]:
-        filters: tuple[ColumnElement[bool], ...] = (self.model.status == ModelStatus.ACTIVE,)
+        filters: tuple[ColumnElement[bool], ...] = (
+            self.model.status == ModelStatus.ACTIVE,
+        )
         if service_id:
             filters += (self.model.service_id == service_id,)
 

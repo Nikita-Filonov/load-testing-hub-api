@@ -3,10 +3,10 @@ from typing import Self
 from fastapi import Query
 from pydantic import BaseModel, Field
 
+from apps.compares.schema.compare import LoadTestResultCompare, MethodResultCompare
 from apps.results.schema.load_test_results.results import ShortLoadTestResult
-from services.comparisons.compare import LoadTestResultCompare, MethodResultCompare
-from tools.schema.database import DatabaseSchema
-from tools.schema.query import QuerySchema
+from apps.shared.schema.database import DatabaseSchema
+from apps.shared.schema.query import QuerySchema
 
 
 class CompareResultWithResultsAverageSummary(DatabaseSchema):

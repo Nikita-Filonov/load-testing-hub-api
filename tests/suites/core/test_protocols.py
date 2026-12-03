@@ -1,6 +1,6 @@
 import pytest
 
-from tools.protocols import ProtocolType, short_method_name
+from core.protocols import ProtocolType, short_method_name
 
 
 @pytest.mark.parametrize(

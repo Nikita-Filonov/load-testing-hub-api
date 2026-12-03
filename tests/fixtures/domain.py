@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock
 import pytest
 
 from apps.services.schema.scenarios import ScenarioTag
-from services.comparisons.configuration import CompareSettings
-from tools.protocols import ProtocolType
+from core.comparisons.configuration import CompareSettings
+from core.protocols import ProtocolType
 
 START = datetime(2026, 9, 27, 10, tzinfo=timezone.utc)
 END = datetime(2026, 9, 27, 11, tzinfo=timezone.utc)

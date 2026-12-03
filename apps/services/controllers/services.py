@@ -27,7 +27,7 @@ async def get_service_details(
 async def create_service(
     request: CreateServiceRequest, service: LoadTestServiceCatalog
 ) -> GetServiceDetailsResponse:
-    record = await service.create(fields=request.model_dump(mode="json"))
+    record = await service.create(fields=request.to_fields())
     return GetServiceDetailsResponse(details=ServiceDetails.model_validate(record))
 
 
@@ -38,7 +38,7 @@ async def update_service(
 ) -> GetServiceDetailsResponse:
     record = await service.update(
         service_id=service_id,
-        fields=request.model_dump(mode="json", exclude_unset=True),
+        fields=request.to_fields(),
     )
     return GetServiceDetailsResponse(details=ServiceDetails.model_validate(record))
 

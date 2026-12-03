@@ -2,6 +2,7 @@ from collections.abc import Sequence
 
 from sqlalchemy import ColumnElement, insert, select, update
 
+from core.catalog.fields import NewScenario, ScenarioPatch
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import ScenariosModel
 from infrastructure.postgres.models.base.status import ModelStatus
@@ -24,11 +25,13 @@ class ScenariosRepository(BasePostgresRepository[ScenariosModel]):
             statement = statement.where(self.model.service_id == service_id)
         return (await self.session.scalars(statement.order_by(self.model.id))).all()
 
-    async def create(self, data: dict) -> ScenariosModel:
+    async def create(self, data: NewScenario) -> ScenariosModel:
         statement = insert(self.model).values(**data).returning(self.model)
         return (await self.session.execute(statement)).scalar_one()
 
-    async def update(self, scenario_id: int, data: dict) -> ScenariosModel | None:
+    async def update(
+        self, scenario_id: int, data: ScenarioPatch
+    ) -> ScenariosModel | None:
         statement = (
             update(self.model)
             .where(

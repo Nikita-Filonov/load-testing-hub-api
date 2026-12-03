@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
+from core.comparisons.compare import LoadTestResultCompare, MethodResultCompare
 from infrastructure.postgres.models import LoadTestResultsModel, ScenariosModel
-from services.comparisons.compare import LoadTestResultCompare, MethodResultCompare
 
 
 @dataclass(frozen=True, slots=True)

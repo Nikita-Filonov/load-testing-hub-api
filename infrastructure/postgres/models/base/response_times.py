@@ -1,21 +1,14 @@
 from dataclasses import dataclass
-from typing import TypedDict
 
 from sqlalchemy import Float
 from sqlalchemy.orm import Mapped, mapped_column
 
+from core.metrics import ResponseTimesFields
 from infrastructure.postgres.base import Base
 
 
-class ResponseTimesModelDict(TypedDict):
-    max_response_time: float
-    min_response_time: float
-    median_response_time: float
-    average_response_time: float
-
-
-def get_default_response_times_model_dict() -> ResponseTimesModelDict:
-    return ResponseTimesModelDict(
+def get_default_response_times_model_dict() -> ResponseTimesFields:
+    return ResponseTimesFields(
         max_response_time=0.0,
         min_response_time=0.0,
         median_response_time=0.0,
@@ -35,16 +28,10 @@ class ResponseTimesModel(Base):
     __abstract__ = True
 
     max_response_time: Mapped[float] = mapped_column(
-        Float,
-        name="max_response_time",
-        default=0.0,
-        nullable=False
+        Float, name="max_response_time", default=0.0, nullable=False
     )
     min_response_time: Mapped[float] = mapped_column(
-        Float,
-        name="min_response_time",
-        default=0.0,
-        nullable=False
+        Float, name="min_response_time", default=0.0, nullable=False
     )
     median_response_time: Mapped[float] = mapped_column(
         Float,
@@ -53,8 +40,5 @@ class ResponseTimesModel(Base):
         nullable=False,
     )
     average_response_time: Mapped[float] = mapped_column(
-        Float,
-        name="average_response_time",
-        default=0.0,
-        nullable=False
+        Float, name="average_response_time", default=0.0, nullable=False
     )

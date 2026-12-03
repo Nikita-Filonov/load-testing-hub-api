@@ -1,11 +1,10 @@
 from pydantic import BaseModel
 
-from tools.schema.datetime import DatetimeSchema
-from tools.schema.metrics.response_times import ResponseTimesSchema
+from apps.shared.schema.datetime import DatetimeSchema
+from apps.shared.schema.metrics.response_times import ResponseTimesSchema
 
 
-class ResponseTimesAnalytics(DatetimeSchema, ResponseTimesSchema):
-    ...
+class ResponseTimesAnalytics(DatetimeSchema, ResponseTimesSchema): ...
 
 
 class GetResponseTimesAnalyticsResponse(BaseModel):

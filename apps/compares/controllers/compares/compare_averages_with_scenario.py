@@ -1,3 +1,4 @@
+from apps.compares.schema.compare import LoadTestResultCompare
 from apps.compares.schema.compares.compare_averages_with_scenario import (
     GetCompareAveragesWithScenarioQuery,
     GetCompareAveragesWithScenarioResponse,
@@ -14,4 +15,6 @@ async def get_compare_averages_with_scenario(
         start_datetime=query.start_datetime,
         end_datetime=query.end_datetime,
     )
-    return GetCompareAveragesWithScenarioResponse(compare=compare)
+    return GetCompareAveragesWithScenarioResponse(
+        compare=LoadTestResultCompare.model_validate(compare)
+    )

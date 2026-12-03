@@ -30,7 +30,7 @@ async def get_scenarios(
 async def create_scenario(
     request: CreateScenarioRequest, service: ScenarioService
 ) -> GetScenarioDetailsResponse:
-    scenario = await service.create(fields=request.model_dump(mode="json"))
+    scenario = await service.create(fields=request.to_fields())
     return GetScenarioDetailsResponse(details=ScenarioDetails.model_validate(scenario))
 
 
@@ -41,7 +41,7 @@ async def update_scenario(
 ) -> GetScenarioDetailsResponse:
     scenario = await service.update(
         scenario_id=scenario_id,
-        fields=request.model_dump(mode="json", exclude_unset=True),
+        fields=request.to_fields(),
     )
     return GetScenarioDetailsResponse(details=ScenarioDetails.model_validate(scenario))
 

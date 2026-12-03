@@ -3,12 +3,13 @@ from apps.results.schema.load_test_results.results import (
     GetLoadTestResultDetailsResponse,
     LoadTestResultDetails,
 )
+from apps.results.schema.summary import LoadTestResultSummaryCompare
 from services.results.runs import RunResultsService, RunWithComparison
 
 
 def to_run_details(item: RunWithComparison) -> GetLoadTestResultDetailsResponse:
     details = LoadTestResultDetails.model_validate(item.result)
-    details.compare = item.compare
+    details.compare = LoadTestResultSummaryCompare.model_validate(item.compare)
     return GetLoadTestResultDetailsResponse(details=details)
 
 

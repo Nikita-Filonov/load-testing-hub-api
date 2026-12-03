@@ -1,4 +1,6 @@
 from apps.compares.schema.compares.compare_result_with_results import (
+    CompareResultWithResults,
+    CompareResultWithResultsAverageSummary,
     GetCompareResultWithResultsQuery,
     GetCompareResultWithResultsResponse,
 )
@@ -13,5 +15,8 @@ async def get_compare_result_with_results(
         reference_ids=query.compare_with_load_test_results,
     )
     return GetCompareResultWithResultsResponse(
-        summary=result.summary, compares=result.comparisons
+        summary=CompareResultWithResultsAverageSummary.model_validate(result.summary),
+        compares=[
+            CompareResultWithResults.model_validate(item) for item in result.comparisons
+        ],
     )

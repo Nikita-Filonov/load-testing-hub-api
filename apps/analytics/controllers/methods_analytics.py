@@ -7,14 +7,14 @@ from apps.analytics.schema.methods_analytics import (
     MethodsRequestsPerSecondAnalytics,
     MethodsResponseTimesAnalytics,
 )
+from apps.shared.analytics import to_analytics_period
 from services.analytics.methods import MethodAnalyticsService
-from services.analytics.scope import AnalyticsPeriod
 
 
 async def get_methods_number_of_requests_analytics(
     query: GetMethodsAnalyticsQuery, service: MethodAnalyticsService
 ) -> GetMethodsNumberOfRequestsAnalyticsResponse:
-    averages = await service.list_averages(period=AnalyticsPeriod(**query.model_dump()))
+    averages = await service.list_averages(period=to_analytics_period(query))
 
     return GetMethodsNumberOfRequestsAnalyticsResponse(
         analytics=[
@@ -32,7 +32,7 @@ async def get_methods_number_of_requests_analytics(
 async def get_methods_requests_per_second_analytics(
     query: GetMethodsAnalyticsQuery, service: MethodAnalyticsService
 ) -> GetMethodsRequestsPerSecondAnalyticsResponse:
-    averages = await service.list_averages(period=AnalyticsPeriod(**query.model_dump()))
+    averages = await service.list_averages(period=to_analytics_period(query))
 
     return GetMethodsRequestsPerSecondAnalyticsResponse(
         analytics=[
@@ -50,7 +50,7 @@ async def get_methods_requests_per_second_analytics(
 async def get_methods_response_times_analytics(
     query: GetMethodsAnalyticsQuery, service: MethodAnalyticsService
 ) -> GetMethodsResponseTimesAnalyticsResponse:
-    averages = await service.list_averages(period=AnalyticsPeriod(**query.model_dump()))
+    averages = await service.list_averages(period=to_analytics_period(query))
 
     return GetMethodsResponseTimesAnalyticsResponse(
         analytics=[

@@ -1,7 +1,7 @@
 from pydantic import Field
 
 from apps.results.schema.results_history.base import CreateResultsHistoryRequest
-from tools.schema.query import QuerySchema
+from apps.shared.schema.query import QuerySchema
 
 
 class GetMethodResultsHistoryQuery(QuerySchema):

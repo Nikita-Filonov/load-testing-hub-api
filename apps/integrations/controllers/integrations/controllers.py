@@ -46,7 +46,7 @@ async def get_short_integrations(
 async def create_integration(
     request: CreateIntegrationRequest, service: IntegrationService
 ) -> GetIntegrationResponse:
-    integration = await service.create(fields=request.model_dump(mode="json"))
+    integration = await service.create(fields=request.to_fields())
 
     return GetIntegrationResponse(integration=Integration.model_validate(integration))
 
@@ -56,7 +56,7 @@ async def update_integration(
 ):
     integration = await service.update(
         integration_id=integration_id,
-        fields=request.model_dump(mode="json", exclude_unset=True),
+        fields=request.to_fields(),
     )
 
     return GetIntegrationResponse(integration=Integration.model_validate(integration))
