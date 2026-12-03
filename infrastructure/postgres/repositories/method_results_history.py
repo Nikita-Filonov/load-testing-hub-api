@@ -6,16 +6,21 @@ from sqlalchemy import select
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import MethodResultsHistoryModel
 from infrastructure.postgres.repositories.base import BasePostgresRepository
-from tools.schema.metrics.history import ResultsHistory
+from tools.history import HistorySample
 
 
 class MethodResultsHistoryRepository(BasePostgresRepository[MethodResultsHistoryModel]):
     model = MethodResultsHistoryModel
 
     async def create_multiple(
-        self, *, method_result_id: int, samples: Sequence[ResultsHistory]
+        self, *, method_result_id: int, samples: Sequence[HistorySample]
     ) -> None:
-        self.session.add_all([self.model(method_result_id=method_result_id, **sample.model_dump()) for sample in samples])
+        self.session.add_all(
+            [
+                self.model(method_result_id=method_result_id, **sample)
+                for sample in samples
+            ]
+        )
         await self.session.flush()
 
     async def filter_by_method_result_id(

@@ -50,9 +50,6 @@ class LoadTestResultsModel(MetricsModel, NumberOfUsersModel, StatusModel):
     )
     scenario: Mapped["ScenariosModel"] = relationship("ScenariosModel")
 
-    def get_compare_title(self) -> str:
-        return self.trigger_ci_project_version or f'#{self.id}'
-
     @classmethod
     def get_average_allowed_columns(cls) -> AverageColumns:
         return (*super().get_average_allowed_columns(), cls.number_of_users)

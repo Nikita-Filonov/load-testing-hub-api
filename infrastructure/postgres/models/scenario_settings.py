@@ -1,10 +1,9 @@
+from typing import NotRequired
+
 from sqlalchemy import JSON, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
-from infrastructure.postgres.models.base.content_length import (
-    ContentLengthModelDict,
-    get_default_content_length_model_dict,
-)
+from infrastructure.postgres.models.base.content_length import ContentLengthModelDict
 from infrastructure.postgres.models.base.metrics import (
     MetricsModelDict,
     get_default_metrics_model_dict,
@@ -14,7 +13,6 @@ from infrastructure.postgres.models.base.number_of_users import (
     get_default_number_of_users_model_dict,
 )
 from infrastructure.postgres.base import Base
-from tools.protocols import ProtocolType
 
 
 class ScenarioResultSettingsDict(MetricsModelDict, NumberOfUsersModelDict):
@@ -29,16 +27,7 @@ def get_default_scenario_result_settings_dict() -> ScenarioResultSettingsDict:
 
 class ScenarioMethodSettingsDict(MetricsModelDict, ContentLengthModelDict):
     method: str
-    protocol: str
-
-
-def get_default_scenario_method_settings_dict() -> ScenarioMethodSettingsDict:
-    return ScenarioMethodSettingsDict(
-        method="",
-        protocol=ProtocolType.GRPC.value,
-        **get_default_metrics_model_dict(),
-        **get_default_content_length_model_dict(),
-    )
+    protocol: NotRequired[str]
 
 
 class ScenarioSettingsModel(Base):
@@ -59,14 +48,3 @@ class ScenarioSettingsModel(Base):
         nullable=False,
         primary_key=True,
     )
-
-    def get_method_settings_or_default(
-        self, method: str, protocol: str
-    ) -> ScenarioMethodSettingsDict:
-        for settings in self.methods_settings:
-            if (
-                settings.get("method") == method
-                and settings.get("protocol", ProtocolType.GRPC) == protocol
-            ):
-                return settings
-        return get_default_scenario_method_settings_dict()

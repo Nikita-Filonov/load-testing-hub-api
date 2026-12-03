@@ -83,7 +83,7 @@ async def test_result_history_read_and_write_preserves_parent_and_metrics(
     assert repository.create_multiple.await_args.kwargs[parent_field] == (
         11 if kind == "load" else 21
     )
-    assert created[0].number_of_requests == 1000
+    assert created[0] == request.results[0].model_dump()
 
 
 async def test_exception_results_list_details_and_bulk_create() -> None:

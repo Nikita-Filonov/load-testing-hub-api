@@ -1,9 +1,11 @@
+from collections.abc import Sequence
 from datetime import datetime
 
 from infrastructure.postgres.models import (
     MethodResultsModel,
     ScenarioSettingsModel,
 )
+from infrastructure.postgres.models.scenario_settings import ScenarioMethodSettingsDict
 from infrastructure.postgres.repositories.compare_settings import (
     CompareSettingsRepository,
 )
@@ -30,13 +32,27 @@ from services.comparisons.outcomes import RunComparisonScenario
 from tools.protocols import ProtocolType
 
 
+def _method_target(
+    settings: Sequence[ScenarioMethodSettingsDict], *, method: str, protocol: str
+) -> ScenarioMethodSettings | None:
+    for target in settings:
+        if (
+            target.get("method") == method
+            and target.get("protocol", ProtocolType.GRPC) == protocol
+        ):
+            return ScenarioMethodSettings.model_validate(target)
+    return None
+
+
 def _compare_method_with_scenario(
     method_result: MethodResultsModel,
     compare_settings: CompareSettings,
     scenario_settings: ScenarioSettingsModel,
 ) -> MethodResultCompare:
-    method_settings = scenario_settings.get_method_settings_or_default(
-        method=method_result.method, protocol=method_result.protocol
+    target = _method_target(
+        scenario_settings.methods_settings,
+        method=method_result.method,
+        protocol=method_result.protocol,
     )
 
     return MethodResultCompare.build(
@@ -46,7 +62,7 @@ def _compare_method_with_scenario(
             settings=compare_settings,
             protocol=method_result.protocol,
             actual_instance=method_result,
-            expected_instance=ScenarioMethodSettings.model_validate(method_settings),
+            expected_instance=target,
         ),
     )
 
@@ -160,8 +176,8 @@ class ScenarioComparisonService:
         scenario_settings = await self._scenario_settings.get_or_create(
             scenario_id=scenario_id
         )
-        method_settings = scenario_settings.get_method_settings_or_default(
-            method=method, protocol=protocol
+        target = _method_target(
+            scenario_settings.methods_settings, method=method, protocol=protocol
         )
 
         return MethodResultCompare.build(
@@ -171,8 +187,6 @@ class ScenarioComparisonService:
                 settings=compare_settings,
                 protocol=protocol,
                 actual_instance=method_result_averages,
-                expected_instance=ScenarioMethodSettings.model_validate(
-                    method_settings
-                ),
+                expected_instance=target,
             )
         )

@@ -7,19 +7,20 @@ from apps.integrations.schema.integrations.builders import BuildIntegrationURLRe
 from config import Settings
 from infrastructure.postgres.models.integrations import IntegrationsModel
 from services.integrations.system import IntegrationSystemType
-from services.integrations.url_builder import IntegrationURLService
+from services.integrations.url_builder import (
+    IntegrationURLService,
+    format_integration_url,
+)
 
 
-def test_omitted_time_bounds_match_explicit_none(
-    integration_model: IntegrationsModel,
-) -> None:
-    integration_model.url_template = "{base_url}/app?from={from_time}&to={to_time}"
+def test_omitted_time_bounds_match_explicit_none() -> None:
+    template = "{base_url}/app?from={from_time}&to={to_time}"
     base_url = "https://kibana.example.com"
 
-    assert integration_model.get_ready_url(
-        base_url=base_url
-    ) == integration_model.get_ready_url(
-        base_url=base_url, from_time=None, to_time=None
+    assert format_integration_url(
+        template, base_url=base_url
+    ) == format_integration_url(
+        template, base_url=base_url, from_time=None, to_time=None
     )
 
 
@@ -71,4 +72,6 @@ async def test_integration_url_uses_system_specific_time_format(
     if system_type == IntegrationSystemType.KUBERNETES:
         load_test_results_repository.get_by_id.assert_not_awaited()
     else:
-        load_test_results_repository.get_by_id.assert_awaited_once_with(load_test_result_id=11)
+        load_test_results_repository.get_by_id.assert_awaited_once_with(
+            load_test_result_id=11
+        )

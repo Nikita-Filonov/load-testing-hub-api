@@ -1,4 +1,4 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from infrastructure.postgres.models import (
@@ -31,20 +31,13 @@ def align_history(series: Sequence[HistorySeries]) -> list[HistorySeries]:
     return [replace(item, results=item.results[:shortest]) for item in series]
 
 
-def _build_comparison_series(
-    *,
-    current: HistorySeries,
-    references: Mapping[int, LoadTestResultsModel | MethodResultsModel],
-    reference_history: Mapping[
-        int, Sequence[LoadTestResultsHistoryModel | MethodResultsHistoryModel]
-    ],
-) -> list[HistorySeries]:
-    series = [current]
-    for result_id, samples in reference_history.items():
-        title = references[result_id].get_compare_title()
-        series.append(HistorySeries(title=title, results=samples))
+def _run_title(run: LoadTestResultsModel) -> str:
+    return run.trigger_ci_project_version or f"#{run.id}"
 
-    return align_history(series=series)
+
+def _method_title(result: MethodResultsModel) -> str:
+    method_name = short_method_name(method=result.method, protocol=result.protocol)
+    return f"{_run_title(result.load_test_result)}: {method_name}"
 
 
 class ComparisonHistoryService:
@@ -73,11 +66,12 @@ class ComparisonHistoryService:
             load_test_result_ids=reference_ids
         )
 
-        return _build_comparison_series(
-            current=HistorySeries(title="Current", results=current),
-            references=references,
-            reference_history=reference_history,
+        series = [HistorySeries(title="Current", results=current)]
+        series.extend(
+            HistorySeries(title=_run_title(references[run_id]), results=samples)
+            for run_id, samples in reference_history.items()
         )
+        return align_history(series=series)
 
     async def methods(
         self,
@@ -104,8 +98,9 @@ class ComparisonHistoryService:
             method_result_ids=list(references)
         )
 
-        return _build_comparison_series(
-            current=HistorySeries(title=f"Current: {method_name}", results=current),
-            references=references,
-            reference_history=reference_history,
+        series = [HistorySeries(title=f"Current: {method_name}", results=current)]
+        series.extend(
+            HistorySeries(title=_method_title(references[result_id]), results=samples)
+            for result_id, samples in reference_history.items()
         )
+        return align_history(series=series)

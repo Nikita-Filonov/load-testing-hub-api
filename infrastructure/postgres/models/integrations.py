@@ -21,11 +21,3 @@ class IntegrationsModel(StatusModel):
         ForeignKey("services.id", ondelete="CASCADE"),
         nullable=False,
     )
-
-    def get_ready_url(
-            self,
-            base_url: str,
-            to_time: str | None = None,
-            from_time: str | None = None
-    ) -> str:
-        return self.url_template.format(base_url=base_url, to_time=to_time, from_time=from_time)

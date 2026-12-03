@@ -38,11 +38,13 @@ def scenario_settings_record() -> Record:
         result_settings=metric_values(
             requests_per_second=80, average_response_time=120
         ),
-        get_method_settings_or_default=lambda method, protocol: {
-            **metric_values(requests_per_second=80, average_response_time=120),
-            "method": method,
-            "protocol": protocol,
-        },
+        methods_settings=[
+            {
+                **metric_values(requests_per_second=80, average_response_time=120),
+                "method": "GET /api/tests",
+                "protocol": "http",
+            }
+        ],
     )
 
 

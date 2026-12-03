@@ -24,5 +24,5 @@ async def create_load_test_results_history(
 ):
     await service.create_runs(
         load_test_result_id=request.load_test_result_id,
-        samples=request.results,
+        samples=[result.to_sample() for result in request.results],
     )

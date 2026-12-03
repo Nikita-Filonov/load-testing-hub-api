@@ -6,7 +6,7 @@ from sqlalchemy import select
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import LoadTestResultsHistoryModel
 from infrastructure.postgres.repositories.base import BasePostgresRepository
-from tools.schema.metrics.history import ResultsHistory
+from tools.history import HistorySample
 
 
 class LoadTestResultsHistoryRepository(
@@ -15,9 +15,14 @@ class LoadTestResultsHistoryRepository(
     model = LoadTestResultsHistoryModel
 
     async def create_multiple(
-        self, *, load_test_result_id: int, samples: Sequence[ResultsHistory]
+        self, *, load_test_result_id: int, samples: Sequence[HistorySample]
     ) -> None:
-        self.session.add_all([self.model(load_test_result_id=load_test_result_id, **sample.model_dump()) for sample in samples])
+        self.session.add_all(
+            [
+                self.model(load_test_result_id=load_test_result_id, **sample)
+                for sample in samples
+            ]
+        )
         await self.session.flush()
 
     async def filter_by_load_test_result_id(

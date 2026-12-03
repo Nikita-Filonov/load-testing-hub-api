@@ -1,5 +1,4 @@
 from config import Settings
-from infrastructure.postgres.models import IntegrationsModel, LoadTestResultsModel
 from infrastructure.postgres.repositories.integrations import IntegrationsRepository
 from infrastructure.postgres.repositories.load_test_results import (
     LoadTestResultsRepository,
@@ -7,38 +6,14 @@ from infrastructure.postgres.repositories.load_test_results import (
 from services.integrations.system import IntegrationSystemType
 
 
-def get_kibana_integration_url(
-    settings: Settings,
-    integration: IntegrationsModel,
-    load_test_result: LoadTestResultsModel,
+def format_integration_url(
+    template: str,
+    *,
+    base_url: str,
+    from_time: str | None = None,
+    to_time: str | None = None,
 ) -> str:
-    return integration.get_ready_url(
-        base_url=settings.normalized_kibana_url,
-        to_time=str(
-            load_test_result.finished_at.strftime("%Y-%m-%dT%H:%M:%S") + ".000Z"
-        ),
-        from_time=str(
-            load_test_result.started_at.strftime("%Y-%m-%dT%H:%M:%S") + ".000Z"
-        ),
-    )
-
-
-def get_grafana_integration_url(
-    settings: Settings,
-    integration: IntegrationsModel,
-    load_test_result: LoadTestResultsModel,
-) -> str:
-    return integration.get_ready_url(
-        base_url=settings.normalized_grafana_url,
-        to_time=str(int(load_test_result.finished_at.timestamp()) * 1000),
-        from_time=str(int(load_test_result.started_at.timestamp()) * 1000),
-    )
-
-
-def get_kubernetes_integration_url(
-    settings: Settings, integration: IntegrationsModel
-) -> str:
-    return integration.get_ready_url(base_url=settings.normalized_kubernetes_url)
+    return template.format(base_url=base_url, from_time=from_time, to_time=to_time)
 
 
 class IntegrationURLService:
@@ -61,8 +36,9 @@ class IntegrationURLService:
     ) -> str:
         integration = await self._integrations.get_by_id(integration_id=integration_id)
         if system_type == IntegrationSystemType.KUBERNETES:
-            return get_kubernetes_integration_url(
-                settings=self._settings, integration=integration
+            return format_integration_url(
+                integration.url_template,
+                base_url=self._settings.normalized_kubernetes_url,
             )
 
         result = await self._load_test_results.get_by_id(
@@ -71,18 +47,18 @@ class IntegrationURLService:
 
         match system_type:
             case IntegrationSystemType.KIBANA:
-                return get_kibana_integration_url(
-                    settings=self._settings,
-                    integration=integration,
-                    load_test_result=result,
+                return format_integration_url(
+                    integration.url_template,
+                    base_url=self._settings.normalized_kibana_url,
+                    from_time=result.started_at.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                    to_time=result.finished_at.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
                 )
             case IntegrationSystemType.GRAFANA:
-                return get_grafana_integration_url(
-                    settings=self._settings,
-                    integration=integration,
-                    load_test_result=result,
+                return format_integration_url(
+                    integration.url_template,
+                    base_url=self._settings.normalized_grafana_url,
+                    from_time=str(int(result.started_at.timestamp()) * 1000),
+                    to_time=str(int(result.finished_at.timestamp()) * 1000),
                 )
             case _:
-                raise ValueError(
-                    f"Unsupported integration system type: {system_type}"
-                )
+                raise ValueError(f"Unsupported integration system type: {system_type}")

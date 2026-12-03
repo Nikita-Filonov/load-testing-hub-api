@@ -7,7 +7,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from infrastructure.postgres.models.base.content_length import ContentLengthModel
 from infrastructure.postgres.models.base.metrics import AverageColumns, MetricsModel
 from infrastructure.postgres.models.base.status import StatusModel
-from tools.protocols import short_method_name
 
 if TYPE_CHECKING:
     from infrastructure.postgres.models import LoadTestResultsModel, ServicesModel
@@ -40,10 +39,6 @@ class MethodResultsModel(MetricsModel, ContentLengthModel, StatusModel):
     load_test_result: Mapped["LoadTestResultsModel"] = relationship(
         "LoadTestResultsModel"
     )
-
-    def get_compare_title(self) -> str:
-        method_name = short_method_name(method=self.method, protocol=self.protocol)
-        return f"{self.load_test_result.get_compare_title()}: {method_name}"
 
     @classmethod
     def get_average_allowed_columns(cls) -> AverageColumns:

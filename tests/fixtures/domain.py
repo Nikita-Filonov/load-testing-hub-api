@@ -20,9 +20,6 @@ class Record:
     def to_dict(self) -> dict[str, object]:
         return self.__dict__.copy()
 
-    def get_compare_title(self) -> str:
-        return getattr(self, "compare_title", f"#{self.id}")
-
 
 def metric_values(**overrides: object) -> dict[str, object]:
     values: dict[str, object] = {
