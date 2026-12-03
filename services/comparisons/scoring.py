@@ -1,6 +1,6 @@
 from collections.abc import Iterable
+from dataclasses import dataclass
 from enum import Enum
-from typing import NamedTuple
 
 
 class ComparePercentDirection(str, Enum):
@@ -15,7 +15,8 @@ class ComparePercentDirection(str, Enum):
                 return percent
 
 
-class ComparePercentWithWeight(NamedTuple):
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ComparePercentWithWeight:
     weight: float
     percent: float
 

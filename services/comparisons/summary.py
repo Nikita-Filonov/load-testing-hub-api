@@ -15,6 +15,7 @@ from services.comparisons.compare import (
 from services.comparisons.configuration import CompareSettings
 from services.comparisons.context import CompareSettingsContext
 from services.comparisons.outcomes import RunComparisonMetrics, RunComparisonReference
+from tools.protocols import MethodKey
 from tools.schema.metrics.base import MetricKey, MetricsSchema
 from tools.schema.metrics.content_length import ContentLengthSchema
 from tools.schema.metrics.number_of_users import NumberOfUsersSchema
@@ -87,20 +88,22 @@ def summarize_run_comparisons(
     method_results: Sequence[MethodResultsModel],
     load_test_result: LoadTestResultsModel,
 ) -> RunComparisonMetrics:
-    compares_by_method: dict[tuple[str, str], list[MethodResultCompare]] = defaultdict(
-        list
-    )
+    compares_by_method: dict[MethodKey, list[MethodResultCompare]] = defaultdict(list)
     for compare in compares:
         for method_compare in compare.method_result_compares:
-            compares_by_method[method_compare.method, method_compare.protocol].append(
-                method_compare
+            key = MethodKey(
+                method=method_compare.method, protocol=method_compare.protocol
             )
+            compares_by_method[key].append(method_compare)
 
     return RunComparisonMetrics(
         method_result_compares=[
             _summarize_method(
                 method_compares=compares_by_method.get(
-                    (method_result.method, method_result.protocol), []
+                    MethodKey(
+                        method=method_result.method, protocol=method_result.protocol
+                    ),
+                    [],
                 ),
                 settings=settings,
                 method_result=method_result,

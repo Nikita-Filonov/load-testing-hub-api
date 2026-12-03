@@ -13,6 +13,7 @@ from infrastructure.postgres.models.base.number_of_users import (
 )
 from infrastructure.postgres.models.base.status import ModelStatus
 from infrastructure.postgres.repositories.base import BasePostgresRepository
+from tools.pagination import Page
 
 
 @dataclass
@@ -93,7 +94,7 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
         finished_at: datetime | None,
         scenario_id: int | None,
         trigger_ci_project_version: str | None,
-    ) -> tuple[Sequence[LoadTestResultsModel], int]:
+    ) -> Page[LoadTestResultsModel]:
         filters = (
             self.model.status == ModelStatus.ACTIVE,
             self.model.service_id == service_id,
@@ -126,7 +127,7 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
         statement = select(func.count(self.model.id)).where(*filters)
         total_results = (await self.session.execute(statement)).scalar_one()
 
-        return results, total_results
+        return Page(items=results, total=total_results)
 
     async def get_by_id(self, load_test_result_id: int) -> LoadTestResultsModel | None:
         statement = (

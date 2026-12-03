@@ -19,6 +19,7 @@ from apps.results.schema.load_test_results.results import (
 )
 from services.results.runs import RunResultsService
 from tests.fixtures.domain import END, START, Record, metric_values
+from tools.pagination import Page
 
 
 def _list_query(limit: int = 1, offset: int = 0) -> GetLoadTestResultsQuery:
@@ -42,9 +43,9 @@ async def test_result_list_trims_extra_page_item_and_compares_to_previous(
     load_result_record.requests_per_second = 120
     load_result_record.average_response_time = 80
     previous = record_factory(id=10, requests_per_second=100, average_response_time=100)
-    load_test_results_repository.filter_with_pagination.return_value = (
-        [load_result_record, previous],
-        8,
+    load_test_results_repository.filter_with_pagination.return_value = Page(
+        items=[load_result_record, previous],
+        total=8,
     )
     load_test_results_repository.get_averages.return_value = record_factory()
     query = _list_query(offset=2)
@@ -69,7 +70,9 @@ async def test_result_list_accepts_empty_page(
     run_results_service: RunResultsService,
     load_test_results_repository: SimpleNamespace,
 ) -> None:
-    load_test_results_repository.filter_with_pagination.return_value = ([], 0)
+    load_test_results_repository.filter_with_pagination.return_value = Page(
+        items=[], total=0
+    )
     load_test_results_repository.get_averages.return_value = record_factory()
 
     response = await get_load_test_results(

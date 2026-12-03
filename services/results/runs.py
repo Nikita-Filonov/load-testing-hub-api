@@ -12,6 +12,7 @@ from infrastructure.postgres.repositories.method_results import MethodResultsRep
 from services.comparisons.configuration import CompareSettings
 from services.results.summaries import get_load_test_result_summary_compare
 from services.results.summary_schema import LoadTestResultSummaryCompare
+from tools.pagination import Page
 
 
 @dataclass(frozen=True)
@@ -43,17 +44,16 @@ class RunResultsService:
         self._method_results = method_results
         self._compare_settings = compare_settings
 
-    async def list(
-        self, filters: RunResultsFilter
-    ) -> tuple[list[RunWithComparison], int]:
-        results, total = await self._results.filter_with_pagination(**asdict(filters))
+    async def list(self, filters: RunResultsFilter) -> Page[RunWithComparison]:
+        page = await self._results.filter_with_pagination(**asdict(filters))
         settings = CompareSettings.model_validate(
             await self._compare_settings.get_or_create(service_id=filters.service_id)
         )
         averages = await self._results.get_averages(
             service_id=filters.service_id, scenario_id=filters.scenario_id
         )
-        page = results[:-1] if len(results) == filters.limit + 1 else results
+        results = page.items
+        visible_results = results[:-1] if len(results) == filters.limit + 1 else results
 
         items = [
             RunWithComparison(
@@ -67,9 +67,9 @@ class RunResultsService:
                     load_test_result_averages=averages,
                 ),
             )
-            for index, result in enumerate(page)
+            for index, result in enumerate(visible_results)
         ]
-        return items, total
+        return Page(items=items, total=page.total)
 
     async def get(self, result_id: int, scenario_id: int | None) -> RunWithComparison:
         result = await self._results.get_by_id(load_test_result_id=result_id)

@@ -15,6 +15,12 @@ class RunComparisonReference(RunComparisonMetrics):
     compare_with_load_test_result: LoadTestResultsModel
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RunComparisonResult:
+    summary: RunComparisonMetrics
+    comparisons: list[RunComparisonReference]
+
+
 @dataclass(frozen=True, slots=True)
 class RunComparisonScenario(RunComparisonMetrics):
     scenario: ScenariosModel

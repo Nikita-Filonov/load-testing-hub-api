@@ -21,6 +21,11 @@ from tools.protocols import ProtocolType
 from tools.schema.metrics.base import MetricKey, MetricName
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class WeightedMetric(ComparePercentWithWeight):
+    key: MetricKey
+
+
 @dataclass
 class GetCompareMetricsParams:
     actual_instance: object | None
@@ -96,13 +101,12 @@ class BaseCompare(BaseModel):
         compare_metrics = cls.get_compare_metrics(params=params)
         return cls(context=params.context, settings=params.settings, **compare_metrics)
 
-    def _weighted_metrics(self) -> list[tuple[MetricKey, ComparePercentWithWeight]]:
+    def _weighted_metrics(self) -> list[WeightedMetric]:
         return [
-            (
-                metric_key,
-                ComparePercentWithWeight(
-                    weight=weight, percent=getattr(self, metric_key.value).compare
-                ),
+            WeightedMetric(
+                key=metric_key,
+                weight=weight,
+                percent=getattr(self, metric_key.value).compare,
             )
             for metric_key in self.get_metric_keys()
             if (weight := getattr(self.settings.weights, metric_key.value))
@@ -111,25 +115,21 @@ class BaseCompare(BaseModel):
     @computed_field(alias="compare")
     @property
     def compare(self) -> float:
-        return get_compare_percent_with_weight(
-            compares=(term for _, term in self._weighted_metrics())
-        )
+        return get_compare_percent_with_weight(compares=self._weighted_metrics())
 
     @computed_field(alias="explanation")
     @property
     def explanation(self) -> CompareExplanationSummary:
         terms = self._weighted_metrics()
         return CompareExplanationSummary(
-            compare=get_compare_percent_with_weight(
-                compares=(term for _, term in terms)
-            ),
+            compare=get_compare_percent_with_weight(compares=terms),
             explanations=[
                 CompareExplanation(
-                    metric=MetricName[key.name],
+                    metric=MetricName[term.key.name],
                     weight=term.weight,
                     compare=term.percent,
                 )
-                for key, term in terms
+                for term in terms
             ],
         )
 

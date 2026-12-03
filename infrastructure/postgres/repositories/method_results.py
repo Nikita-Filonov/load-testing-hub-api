@@ -18,6 +18,7 @@ from infrastructure.postgres.models.base.metrics import (
 )
 from infrastructure.postgres.models.base.status import ModelStatus
 from infrastructure.postgres.repositories.base import BasePostgresRepository
+from tools.protocols import MethodKey
 
 
 @dataclass
@@ -288,9 +289,11 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         metric_names = [column.key for column in columns]
         method = self.model.method
         protocol = self.model.protocol
-        method_keys = list(
-            dict.fromkeys((result.method, result.protocol) for result in results)
-        )
+        keys_by_result = {
+            result: MethodKey(method=result.method, protocol=result.protocol)
+            for result in results
+        }
+        distinct_keys = dict.fromkeys(keys_by_result.values())
         statement = (
             select(
                 method,
@@ -304,21 +307,23 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
                     start_datetime=start_datetime,
                     end_datetime=end_datetime,
                 ),
-                tuple_(method, protocol).in_(method_keys),
+                tuple_(method, protocol).in_(
+                    [(key.method, key.protocol) for key in distinct_keys]
+                ),
             )
             .group_by(method, protocol)
         )
         rows = await self.session.execute(statement)
         averages_by_method = {
-            (row["method"], row["protocol"]): MethodResultsAverages(
-                **{key: row[key] for key in metric_names}
-            )
+            MethodKey(
+                method=row["method"], protocol=row["protocol"]
+            ): MethodResultsAverages(**{key: row[key] for key in metric_names})
             for row in rows.mappings()
         }
         empty = MethodResultsAverages(**dict.fromkeys(metric_names))
         return {
-            result: averages_by_method.get((result.method, result.protocol), empty)
-            for result in results
+            result: averages_by_method.get(key, empty)
+            for result, key in keys_by_result.items()
         }
 
 

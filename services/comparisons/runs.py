@@ -24,8 +24,13 @@ from services.comparisons.compare import (
 )
 from services.comparisons.configuration import CompareSettings
 from services.comparisons.context import CompareSettingsContext
-from services.comparisons.outcomes import RunComparisonMetrics, RunComparisonReference
+from services.comparisons.outcomes import (
+    RunComparisonMetrics,
+    RunComparisonReference,
+    RunComparisonResult,
+)
 from services.comparisons.summary import summarize_run_comparisons
+from tools.protocols import MethodKey
 
 
 def _compare_method_with_run(
@@ -52,17 +57,17 @@ def compare_run_with_reference(
     compare_with_method_results: Sequence[MethodResultsModel],
     compare_with_load_test_result: LoadTestResultsModel,
 ) -> RunComparisonReference:
-    references_by_method: dict[tuple[str, str], deque[MethodResultsModel]] = (
-        defaultdict(deque)
+    references_by_method: dict[MethodKey, deque[MethodResultsModel]] = defaultdict(
+        deque
     )
     for reference in compare_with_method_results:
-        references_by_method[reference.method, reference.protocol].append(reference)
+        key = MethodKey(method=reference.method, protocol=reference.protocol)
+        references_by_method[key].append(reference)
 
     method_compares = []
     for method_result in method_results:
-        references = references_by_method.get(
-            (method_result.method, method_result.protocol)
-        )
+        key = MethodKey(method=method_result.method, protocol=method_result.protocol)
+        references = references_by_method.get(key)
         if references:
             method_compares.append(
                 _compare_method_with_run(
@@ -117,7 +122,7 @@ class RunComparisonService:
 
     async def with_runs(
         self, load_test_result_id: int, reference_ids: list[int]
-    ) -> tuple[RunComparisonMetrics, list[RunComparisonReference]]:
+    ) -> RunComparisonResult:
         load_test_result = await self._load_test_results.get_by_id(
             load_test_result_id=load_test_result_id
         )
@@ -153,7 +158,7 @@ class RunComparisonService:
             method_results=method_results,
             load_test_result=load_test_result,
         )
-        return summary, compares
+        return RunComparisonResult(summary=summary, comparisons=compares)
 
     async def with_averages(
         self,
