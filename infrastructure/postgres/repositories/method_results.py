@@ -44,7 +44,7 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         scenario_id: int | None = None,
         load_test_result_id: int | None = None,
     ) -> None:
-        filters = ()
+        filters: tuple[ColumnElement[bool], ...] = ()
         if service_id:
             filters += (self.model.service_id == service_id,)
 
@@ -75,7 +75,7 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         start_datetime: datetime | None = None,
         protocol: str | None = None,
     ) -> Sequence[MethodResultsModel]:
-        filters = (self.model.status == ModelStatus.ACTIVE,)
+        filters: tuple[ColumnElement[bool], ...] = (self.model.status == ModelStatus.ACTIVE,)
         if method:
             filters += (self.model.method == method,)
 
@@ -125,7 +125,7 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         scenario_id: int | None = None,
         include_protocol_variants: bool = True,
     ) -> Sequence[MethodResultsModel]:
-        filters = (
+        filters: tuple[ColumnElement[bool], ...] = (
             self.model.status == ModelStatus.ACTIVE,
             self.model.service_id == service_id,
         )
@@ -184,11 +184,11 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
             )
         }
 
-    async def get_by_id(self, method_result_id: int) -> MethodResultsModel | None:
+    async def get_by_id(self, method_result_id: int) -> MethodResultsModel:
         statement = select(self.model).where(
             self.model.id == method_result_id, self.model.status == ModelStatus.ACTIVE
         )
-        return await self.session.scalar(statement)
+        return (await self.session.execute(statement)).scalar_one()
 
     async def get_by_method(
         self,
@@ -196,7 +196,7 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         load_test_result_id: int | None = None,
         protocol: str | None = None,
     ) -> MethodResultsModel | None:
-        filters = (
+        filters: tuple[ColumnElement[bool], ...] = (
             self.model.method == method,
             self.model.status == ModelStatus.ACTIVE,
         )
@@ -217,7 +217,7 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         scenario_id: int | None,
         method_result_id: int,
     ) -> MethodResultsModel | None:
-        filters = (
+        filters: tuple[ColumnElement[bool], ...] = (
             self.model.id < method_result_id,
             self.model.method == method,
             self.model.status == ModelStatus.ACTIVE,
@@ -239,7 +239,7 @@ class MethodResultsRepository(BasePostgresRepository[MethodResultsModel]):
         start_datetime: datetime | None,
         end_datetime: datetime | None,
     ) -> tuple[ColumnElement[bool], ...]:
-        filters = (
+        filters: tuple[ColumnElement[bool], ...] = (
             self.model.status == ModelStatus.ACTIVE,
             self.model.service_id == service_id,
         )

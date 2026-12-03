@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sqlalchemy import insert, select, update
+from sqlalchemy import ColumnElement, insert, select, update
 
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import IntegrationsModel
@@ -11,12 +11,12 @@ from infrastructure.postgres.repositories.base import BasePostgresRepository
 class IntegrationsRepository(BasePostgresRepository[IntegrationsModel]):
     model = IntegrationsModel
 
-    async def get_by_id(self, integration_id: int) -> IntegrationsModel | None:
+    async def get_by_id(self, integration_id: int) -> IntegrationsModel:
         statement = select(self.model).where(
             self.model.id == integration_id,
             self.model.status == ModelStatus.ACTIVE,
         )
-        return await self.session.scalar(statement)
+        return (await self.session.execute(statement)).scalar_one()
 
     async def filter(self, service_id: int) -> Sequence[IntegrationsModel]:
         statement = (
@@ -49,7 +49,7 @@ class IntegrationsRepository(BasePostgresRepository[IntegrationsModel]):
         service_id: int | None = None,
         integration_id: int | None = None,
     ) -> None:
-        filters = ()
+        filters: tuple[ColumnElement[bool], ...] = ()
         if service_id:
             filters += (self.model.service_id == service_id,)
 

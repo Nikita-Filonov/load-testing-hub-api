@@ -1,7 +1,7 @@
 from typing import TypedDict
 
-from sqlalchemy import JSON, Column, ForeignKey, Integer
-from sqlalchemy.orm import Mapped
+from sqlalchemy import JSON, ForeignKey, Integer
+from sqlalchemy.orm import Mapped, mapped_column
 
 from infrastructure.postgres.models.base.content_length import (
     ContentLengthModelDict,
@@ -65,18 +65,18 @@ def get_default_compare_settings_highlight_threshold_dict() -> (
 class CompareSettingsModel(Base):
     __tablename__ = "compare_settings"
 
-    weights: Mapped[CompareSettingsWeightsDict] = Column(
+    weights: Mapped[CompareSettingsWeightsDict] = mapped_column(
         JSON,
         default=get_default_compare_settings_weights_dict,
         nullable=False,
     )
-    highlight_threshold: Mapped[CompareSettingsHighlightThresholdDict] = Column(
+    highlight_threshold: Mapped[CompareSettingsHighlightThresholdDict] = mapped_column(
         JSON,
         default=get_default_compare_settings_highlight_threshold_dict,
         nullable=False,
     )
 
-    service_id: Mapped[int] = Column(
+    service_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("services.id", ondelete="CASCADE"),
         nullable=False,

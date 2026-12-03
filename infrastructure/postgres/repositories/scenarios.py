@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 
-from sqlalchemy import insert, select, update
+from sqlalchemy import ColumnElement, insert, select, update
 
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import ScenariosModel
@@ -42,7 +42,7 @@ class ScenariosRepository(BasePostgresRepository[ScenariosModel]):
     async def delete(
         self, service_id: int | None = None, scenario_id: int | None = None
     ) -> None:
-        filters = ()
+        filters: tuple[ColumnElement[bool], ...] = ()
         if service_id:
             filters += (self.model.service_id == service_id,)
 

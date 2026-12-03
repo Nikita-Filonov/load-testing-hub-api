@@ -1,5 +1,5 @@
-from sqlalchemy import Column, ForeignKey, Integer
-from sqlalchemy.orm import Mapped
+from sqlalchemy import ForeignKey, Integer
+from sqlalchemy.orm import Mapped, mapped_column
 
 from infrastructure.postgres.models.base.content_length import ContentLengthModel
 from infrastructure.postgres.models.base.datetime import DatetimeModel
@@ -15,9 +15,9 @@ class MethodResultsHistoryModel(
 ):
     __tablename__ = "method_results_history"
 
-    id: Mapped[int] = Column(Integer, nullable=False, primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(Integer, nullable=False, primary_key=True, autoincrement=True)
 
-    method_result_id: Mapped[int] = Column(
+    method_result_id: Mapped[int] = mapped_column(
         Integer,
         ForeignKey("method_results.id", ondelete="CASCADE"),
         nullable=False

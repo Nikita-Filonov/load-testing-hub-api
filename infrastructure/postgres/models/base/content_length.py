@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import TypedDict
 
-from sqlalchemy import Column, Float
-from sqlalchemy.orm import Mapped
+from sqlalchemy import Float
+from sqlalchemy.orm import Mapped, mapped_column
 
 from infrastructure.postgres.base import Base
 
@@ -23,13 +23,9 @@ class ContentLengthModelAverages:
 class ContentLengthModel(Base):
     __abstract__ = True
 
-    average_content_length: Mapped[float] = Column(
+    average_content_length: Mapped[float] = mapped_column(
         Float,
         name="average_content_length",
         default=0.0,
         nullable=False,
     )
-
-    @classmethod
-    def get_average_allowed_columns(cls):
-        return (cls.average_content_length,)

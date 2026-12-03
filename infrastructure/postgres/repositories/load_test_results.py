@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Sequence
 
-from sqlalchemy import func, insert, select, update
+from sqlalchemy import ColumnElement, func, insert, select, update
 from sqlalchemy.orm import joinedload
 
 from infrastructure.postgres.client import PostgresSession
@@ -33,7 +33,7 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
         scenario_id: int | None = None,
         load_test_result_id: int | None = None,
     ) -> None:
-        filters = ()
+        filters: tuple[ColumnElement[bool], ...] = ()
         if service_id:
             filters += (self.model.service_id == service_id,)
 
@@ -72,7 +72,7 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
         end_datetime: datetime | None = None,
         start_datetime: datetime | None = None,
     ) -> Sequence[LoadTestResultsModel]:
-        filters = (self.model.status == ModelStatus.ACTIVE,)
+        filters: tuple[ColumnElement[bool], ...] = (self.model.status == ModelStatus.ACTIVE,)
         if service_id:
             filters += (self.model.service_id == service_id,)
 
@@ -95,7 +95,7 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
         scenario_id: int | None,
         trigger_ci_project_version: str | None,
     ) -> Page[LoadTestResultsModel]:
-        filters = (
+        filters: tuple[ColumnElement[bool], ...] = (
             self.model.status == ModelStatus.ACTIVE,
             self.model.service_id == service_id,
         )
@@ -124,12 +124,12 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
             .limit(limit)
         )
         results = (await self.session.scalars(statement)).all()
-        statement = select(func.count(self.model.id)).where(*filters)
-        total_results = (await self.session.execute(statement)).scalar_one()
+        count_statement = select(func.count(self.model.id)).where(*filters)
+        total_results = (await self.session.execute(count_statement)).scalar_one()
 
         return Page(items=results, total=total_results)
 
-    async def get_by_id(self, load_test_result_id: int) -> LoadTestResultsModel | None:
+    async def get_by_id(self, load_test_result_id: int) -> LoadTestResultsModel:
         statement = (
             select(self.model)
             .where(
@@ -138,12 +138,12 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
             )
             .options(joinedload(self.model.service), joinedload(self.model.scenario))
         )
-        return await self.session.scalar(statement)
+        return (await self.session.execute(statement)).scalar_one()
 
     async def get_previous(
         self, service_id: int, scenario_id: int | None, load_test_result_id: int
     ) -> LoadTestResultsModel | None:
-        filters = (
+        filters: tuple[ColumnElement[bool], ...] = (
             self.model.id < load_test_result_id,
             self.model.status == ModelStatus.ACTIVE,
             self.model.service_id == service_id,
@@ -181,7 +181,7 @@ class LoadTestResultsRepository(BasePostgresRepository[LoadTestResultsModel]):
         end_datetime: datetime | None = None,
         start_datetime: datetime | None = None,
     ) -> LoadTestResultsAverages:
-        filters = (
+        filters: tuple[ColumnElement[bool], ...] = (
             self.model.service_id == service_id,
             self.model.status == ModelStatus.ACTIVE,
         )

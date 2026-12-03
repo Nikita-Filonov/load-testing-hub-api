@@ -34,5 +34,12 @@ async def create_exception_results(
 ):
     await service.create(
         load_test_result_id=request.load_test_result_id,
-        rows=[result.model_dump() for result in request.results],
+        rows=[
+            {
+                "message": result.message,
+                "details": result.details,
+                "number_of_exceptions": result.number_of_exceptions,
+            }
+            for result in request.results
+        ],
     )

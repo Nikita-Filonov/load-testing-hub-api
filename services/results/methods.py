@@ -46,17 +46,22 @@ class MethodResultsService:
         self, result_id: int, scenario_id: int | None
     ) -> MethodWithComparison:
         result = await self._results.get_by_id(method_result_id=result_id)
-        scope = dict(
+        previous = await self._results.get_previous(
+            method_result_id=result_id,
             method=result.method,
             protocol=result.protocol,
             service_id=result.service_id,
             scenario_id=scenario_id,
         )
-        previous = await self._results.get_previous(method_result_id=result_id, **scope)
         settings = CompareSettings.model_validate(
             await self._compare_settings.get_or_create(service_id=result.service_id)
         )
-        averages = await self._results.get_averages(**scope)
+        averages = await self._results.get_averages(
+            method=result.method,
+            protocol=result.protocol,
+            service_id=result.service_id,
+            scenario_id=scenario_id,
+        )
         compare = get_method_result_summary_compare(
             result=result,
             previous_result=previous,

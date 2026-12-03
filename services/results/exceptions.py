@@ -2,6 +2,7 @@ from collections.abc import Sequence
 
 from infrastructure.postgres.models import ExceptionResultsModel
 from infrastructure.postgres.repositories.exception_results import (
+    ExceptionResultFields,
     ExceptionResultsRepository,
 )
 
@@ -20,7 +21,7 @@ class ExceptionResultsService:
     async def get(self, result_id: int) -> ExceptionResultsModel | None:
         return await self._results.get_by_id(exception_result_id=result_id)
 
-    async def create(self, load_test_result_id: int, rows: list[dict]) -> None:
+    async def create(self, load_test_result_id: int, rows: Sequence[ExceptionResultFields]) -> None:
         await self._results.create_multiple(
             data=[{**row, "load_test_result_id": load_test_result_id} for row in rows]
         )

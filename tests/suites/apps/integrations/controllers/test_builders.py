@@ -10,6 +10,19 @@ from services.integrations.system import IntegrationSystemType
 from services.integrations.url_builder import IntegrationURLService
 
 
+def test_omitted_time_bounds_match_explicit_none(
+    integration_model: IntegrationsModel,
+) -> None:
+    integration_model.url_template = "{base_url}/app?from={from_time}&to={to_time}"
+    base_url = "https://kibana.example.com"
+
+    assert integration_model.get_ready_url(
+        base_url=base_url
+    ) == integration_model.get_ready_url(
+        base_url=base_url, from_time=None, to_time=None
+    )
+
+
 @pytest.mark.parametrize(
     ("system_type", "template", "expected"),
     [
@@ -55,6 +68,7 @@ async def test_integration_url_uses_system_specific_time_format(
 
     assert str(response.integration_url) == expected
     integrations_repository.get_by_id.assert_awaited_once_with(integration_id=4)
-    load_test_results_repository.get_by_id.assert_awaited_once_with(
-        load_test_result_id=11
-    )
+    if system_type == IntegrationSystemType.KUBERNETES:
+        load_test_results_repository.get_by_id.assert_not_awaited()
+    else:
+        load_test_results_repository.get_by_id.assert_awaited_once_with(load_test_result_id=11)

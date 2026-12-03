@@ -10,6 +10,7 @@ from infrastructure.postgres.repositories.load_test_results_history import (
 from infrastructure.postgres.repositories.method_results_history import (
     MethodResultsHistoryRepository,
 )
+from tools.schema.metrics.history import ResultsHistory
 
 
 class ResultsHistoryService:
@@ -36,12 +37,12 @@ class ResultsHistoryService:
             method_result_id=method_result_id
         )
 
-    async def create_runs(self, load_test_result_id: int, rows: list[dict]) -> None:
+    async def create_runs(self, load_test_result_id: int, samples: Sequence[ResultsHistory]) -> None:
         await self._runs.create_multiple(
-            data=[{**row, "load_test_result_id": load_test_result_id} for row in rows]
+            load_test_result_id=load_test_result_id, samples=samples
         )
 
-    async def create_methods(self, method_result_id: int, rows: list[dict]) -> None:
+    async def create_methods(self, method_result_id: int, samples: Sequence[ResultsHistory]) -> None:
         await self._methods.create_multiple(
-            data=[{**row, "method_result_id": method_result_id} for row in rows]
+            method_result_id=method_result_id, samples=samples
         )

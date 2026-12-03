@@ -13,14 +13,14 @@ class ScenarioSettingsRepository(SettingsRepository[ScenarioSettingsModel]):
 
     async def update(
         self, scenario_id: int, data: dict
-    ) -> ScenarioSettingsModel | None:
+    ) -> ScenarioSettingsModel:
         statement = (
             update(self.model)
             .where(self.model.scenario_id == scenario_id)
             .values(**data)
             .returning(self.model)
         )
-        return await self.session.scalar(statement)
+        return (await self.session.execute(statement)).scalar_one()
 
 
 async def get_scenario_settings_repository(

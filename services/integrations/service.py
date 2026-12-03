@@ -8,7 +8,7 @@ class IntegrationService:
     def __init__(self, integrations: IntegrationsRepository):
         self._integrations = integrations
 
-    async def get(self, integration_id: int) -> IntegrationsModel | None:
+    async def get(self, integration_id: int) -> IntegrationsModel:
         return await self._integrations.get_by_id(integration_id=integration_id)
 
     async def list(self, service_id: int) -> Sequence[IntegrationsModel]:

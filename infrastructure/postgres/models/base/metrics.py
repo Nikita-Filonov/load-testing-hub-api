@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from sqlalchemy.orm import InstrumentedAttribute
+
 from infrastructure.postgres.models.base.number_of_requests import (
     NumberOfRequestsModel,
     NumberOfRequestsModelAverages,
@@ -24,6 +26,9 @@ from infrastructure.postgres.models.base.response_times import (
     ResponseTimesModelDict,
     get_default_response_times_model_dict,
 )
+
+
+AverageColumns = tuple[InstrumentedAttribute[float] | InstrumentedAttribute[int], ...]
 
 
 class MetricsModelDict(
@@ -63,10 +68,22 @@ class MetricsModel(
     __abstract__ = True
 
     @classmethod
-    def get_average_allowed_columns(cls):
+    def get_average_allowed_columns(cls) -> AverageColumns:
         return (
-            *PercentilesModel.get_average_allowed_columns(),
-            *ResponseTimesModel.get_average_allowed_columns(),
-            *NumberOfRequestsModel.get_average_allowed_columns(),
-            *RequestsPerSecondModel.get_average_allowed_columns()
+            cls.response_time_percentile_50,
+            cls.response_time_percentile_60,
+            cls.response_time_percentile_70,
+            cls.response_time_percentile_80,
+            cls.response_time_percentile_90,
+            cls.response_time_percentile_95,
+            cls.response_time_percentile_99,
+            cls.response_time_percentile_100,
+            cls.max_response_time,
+            cls.min_response_time,
+            cls.median_response_time,
+            cls.average_response_time,
+            cls.number_of_requests,
+            cls.number_of_failures,
+            cls.requests_per_second,
+            cls.failures_per_second,
         )

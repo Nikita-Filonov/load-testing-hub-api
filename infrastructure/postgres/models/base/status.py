@@ -1,7 +1,7 @@
 from enum import Enum
 
-from sqlalchemy import Column, String
-from sqlalchemy.orm import Mapped
+from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column
 
 from infrastructure.postgres.base import Base
 
@@ -14,4 +14,4 @@ class ModelStatus(str, Enum):
 class StatusModel(Base):
     __abstract__ = True
 
-    status: Mapped[str] = Column(String(50), nullable=False, default=ModelStatus.ACTIVE)
+    status: Mapped[str] = mapped_column(String(50), nullable=False, default=ModelStatus.ACTIVE)

@@ -24,5 +24,5 @@ async def create_method_results_history(
 ):
     await service.create_methods(
         method_result_id=request.method_result_id,
-        rows=[result.model_dump() for result in request.results],
+        samples=request.results,
     )

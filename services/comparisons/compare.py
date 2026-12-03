@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Self
+from typing import Generic, Self, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
@@ -46,7 +46,10 @@ class BuildBaseCompareParams(GetCompareMetricsParams):
     settings: CompareSettings
 
 
-class BaseCompare(BaseModel):
+BuildParams = TypeVar("BuildParams", bound=BuildBaseCompareParams)
+
+
+class BaseCompare(BaseModel, Generic[BuildParams]):
     model_config = ConfigDict(populate_by_name=True)
 
     context: CompareSettingsContext = Field(exclude=True)
@@ -97,7 +100,7 @@ class BaseCompare(BaseModel):
         }
 
     @classmethod
-    def build(cls, params: BuildBaseCompareParams) -> Self:
+    def build(cls, params: BuildParams) -> Self:
         compare_metrics = cls.get_compare_metrics(params=params)
         return cls(context=params.context, settings=params.settings, **compare_metrics)
 
@@ -112,12 +115,12 @@ class BaseCompare(BaseModel):
             if (weight := getattr(self.settings.weights, metric_key.value))
         ]
 
-    @computed_field(alias="compare")
+    @computed_field(alias="compare")  # type: ignore[prop-decorator]
     @property
     def compare(self) -> float:
         return get_compare_percent_with_weight(compares=self._weighted_metrics())
 
-    @computed_field(alias="explanation")
+    @computed_field(alias="explanation")  # type: ignore[prop-decorator]
     @property
     def explanation(self) -> CompareExplanationSummary:
         terms = self._weighted_metrics()
@@ -133,7 +136,7 @@ class BaseCompare(BaseModel):
             ],
         )
 
-    @computed_field(alias="highlight")
+    @computed_field(alias="highlight")  # type: ignore[prop-decorator]
     @property
     def highlight(self) -> bool:
         return self.compare <= getattr(self.settings.highlight_threshold, self.context)
@@ -142,10 +145,10 @@ class BaseCompare(BaseModel):
 @dataclass
 class BuildMethodResultCompare(BuildBaseCompareParams):
     method: str
-    protocol: ProtocolType
+    protocol: str
 
 
-class MethodResultCompare(BaseCompare):
+class MethodResultCompare(BaseCompare[BuildMethodResultCompare]):
     method: str
     protocol: ProtocolType
     average_content_length: CompareMetric = Field(alias="averageContentLength")
@@ -161,12 +164,12 @@ class MethodResultCompare(BaseCompare):
             method=params.method,
             context=params.context,
             settings=params.settings,
-            protocol=params.protocol,
+            protocol=ProtocolType(params.protocol),
             **compare_metrics,
         )
 
 
-class LoadTestResultCompare(BaseCompare):
+class LoadTestResultCompare(BaseCompare[BuildBaseCompareParams]):
     number_of_users: CompareMetric = Field(alias="numberOfUsers")
 
     @classmethod

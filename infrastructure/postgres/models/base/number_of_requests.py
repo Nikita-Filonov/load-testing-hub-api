@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import TypedDict
 
-from sqlalchemy import Column, Integer
-from sqlalchemy.orm import Mapped
+from sqlalchemy import Integer
+from sqlalchemy.orm import Mapped, mapped_column
 
 from infrastructure.postgres.base import Base
 
@@ -28,22 +28,15 @@ class NumberOfRequestsModelAverages:
 class NumberOfRequestsModel(Base):
     __abstract__ = True
 
-    number_of_requests: Mapped[int] = Column(
+    number_of_requests: Mapped[int] = mapped_column(
         Integer,
         name="number_of_requests",
         default=0,
         nullable=False,
     )
-    number_of_failures: Mapped[int] = Column(
+    number_of_failures: Mapped[int] = mapped_column(
         Integer,
         name="number_of_failures",
         default=0,
         nullable=False
     )
-
-    @classmethod
-    def get_average_allowed_columns(cls):
-        return (
-            cls.number_of_requests,
-            cls.number_of_failures
-        )

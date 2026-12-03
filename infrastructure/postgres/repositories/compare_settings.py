@@ -11,14 +11,14 @@ class CompareSettingsRepository(SettingsRepository[CompareSettingsModel]):
     async def get_or_create(self, service_id: int) -> CompareSettingsModel:
         return await self.get_or_create_by_primary_key(service_id=service_id)
 
-    async def update(self, service_id: int, data: dict) -> CompareSettingsModel | None:
+    async def update(self, service_id: int, data: dict) -> CompareSettingsModel:
         statement = (
             update(self.model)
             .where(self.model.service_id == service_id)
             .values(**data)
             .returning(self.model)
         )
-        return await self.session.scalar(statement)
+        return (await self.session.execute(statement)).scalar_one()
 
 
 async def get_compare_settings_repository(

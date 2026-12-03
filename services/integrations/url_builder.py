@@ -60,6 +60,11 @@ class IntegrationURLService:
         system_type: IntegrationSystemType,
     ) -> str:
         integration = await self._integrations.get_by_id(integration_id=integration_id)
+        if system_type == IntegrationSystemType.KUBERNETES:
+            return get_kubernetes_integration_url(
+                settings=self._settings, integration=integration
+            )
+
         result = await self._load_test_results.get_by_id(
             load_test_result_id=load_test_result_id
         )
@@ -77,11 +82,7 @@ class IntegrationURLService:
                     integration=integration,
                     load_test_result=result,
                 )
-            case IntegrationSystemType.KUBERNETES:
-                return get_kubernetes_integration_url(
-                    settings=self._settings, integration=integration
-                )
             case _:
                 raise ValueError(
-                    f"Unsupported integration system type: {integration.system_type}"
+                    f"Unsupported integration system type: {system_type}"
                 )

@@ -5,17 +5,8 @@ from sqlalchemy import select
 
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import LoadTestResultsHistoryModel
-from infrastructure.postgres.models.base.content_length import ContentLengthModelDict
-from infrastructure.postgres.models.base.datetime import DatetimeModelDict
-from infrastructure.postgres.models.base.metrics import MetricsModelDict
-from infrastructure.postgres.models.base.number_of_users import NumberOfUsersModelDict
 from infrastructure.postgres.repositories.base import BasePostgresRepository
-
-
-class CreateLoadTestResultsHistoryModelDict(
-    MetricsModelDict, DatetimeModelDict, NumberOfUsersModelDict, ContentLengthModelDict
-):
-    load_test_result_id: int
+from tools.schema.metrics.history import ResultsHistory
 
 
 class LoadTestResultsHistoryRepository(
@@ -24,9 +15,9 @@ class LoadTestResultsHistoryRepository(
     model = LoadTestResultsHistoryModel
 
     async def create_multiple(
-        self, data: list[CreateLoadTestResultsHistoryModelDict]
+        self, *, load_test_result_id: int, samples: Sequence[ResultsHistory]
     ) -> None:
-        self.session.add_all([self.model(**row) for row in data])
+        self.session.add_all([self.model(load_test_result_id=load_test_result_id, **sample.model_dump()) for sample in samples])
         await self.session.flush()
 
     async def filter_by_load_test_result_id(

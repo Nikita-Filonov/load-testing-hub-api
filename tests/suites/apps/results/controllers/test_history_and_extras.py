@@ -78,10 +78,12 @@ async def test_result_history_read_and_write_preserves_parent_and_metrics(
         parent_field = "method_result_id"
 
     assert response.results[0].requests_per_second == 100
-    created = repository.create_multiple.await_args.kwargs["data"]
+    created = repository.create_multiple.await_args.kwargs["samples"]
     assert len(created) == 1
-    assert created[0][parent_field] == (11 if kind == "load" else 21)
-    assert created[0]["number_of_requests"] == 1000
+    assert repository.create_multiple.await_args.kwargs[parent_field] == (
+        11 if kind == "load" else 21
+    )
+    assert created[0].number_of_requests == 1000
 
 
 async def test_exception_results_list_details_and_bulk_create() -> None:

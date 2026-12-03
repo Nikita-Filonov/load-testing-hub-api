@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import TypedDict
 
-from sqlalchemy import Column, Float
-from sqlalchemy.orm import Mapped
+from sqlalchemy import Float
+from sqlalchemy.orm import Mapped, mapped_column
 
 from infrastructure.postgres.base import Base
 
@@ -28,22 +28,15 @@ class RequestsPerSecondModelAverages:
 class RequestsPerSecondModel(Base):
     __abstract__ = True
 
-    requests_per_second: Mapped[float] = Column(
+    requests_per_second: Mapped[float] = mapped_column(
         Float,
         name="requests_per_second",
         default=0.0,
         nullable=False
     )
-    failures_per_second: Mapped[float] = Column(
+    failures_per_second: Mapped[float] = mapped_column(
         Float,
         name="failures_per_second",
         default=0.0,
         nullable=False,
     )
-
-    @classmethod
-    def get_average_allowed_columns(cls):
-        return (
-            cls.requests_per_second,
-            cls.failures_per_second
-        )

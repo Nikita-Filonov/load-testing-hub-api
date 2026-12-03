@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from typing import TypedDict
 
-from sqlalchemy import Column, Float
-from sqlalchemy.orm import Mapped
+from sqlalchemy import Float
+from sqlalchemy.orm import Mapped, mapped_column
 
 from infrastructure.postgres.base import Base
 
@@ -46,64 +46,51 @@ class PercentilesModelAverages:
 class PercentilesModel(Base):
     __abstract__ = True
 
-    response_time_percentile_50: Mapped[float] = Column(
+    response_time_percentile_50: Mapped[float] = mapped_column(
         Float,
         name="response_time_percentile_50",
         default=0.0,
         nullable=False,
     )
-    response_time_percentile_60: Mapped[float] = Column(
+    response_time_percentile_60: Mapped[float] = mapped_column(
         Float,
         name="response_time_percentile_60",
         default=0.0,
         nullable=False,
     )
-    response_time_percentile_70: Mapped[float] = Column(
+    response_time_percentile_70: Mapped[float] = mapped_column(
         Float,
         name="response_time_percentile_70",
         default=0.0,
         nullable=False,
     )
-    response_time_percentile_80: Mapped[float] = Column(
+    response_time_percentile_80: Mapped[float] = mapped_column(
         Float,
         name="response_time_percentile_80",
         default=0.0,
         nullable=False,
     )
-    response_time_percentile_90: Mapped[float] = Column(
+    response_time_percentile_90: Mapped[float] = mapped_column(
         Float,
         name="response_time_percentile_90",
         default=0.0,
         nullable=False,
     )
-    response_time_percentile_95: Mapped[float] = Column(
+    response_time_percentile_95: Mapped[float] = mapped_column(
         Float,
         name="response_time_percentile_95",
         default=0.0,
         nullable=False,
     )
-    response_time_percentile_99: Mapped[float] = Column(
+    response_time_percentile_99: Mapped[float] = mapped_column(
         Float,
         name="response_time_percentile_99",
         default=0.0,
         nullable=False,
     )
-    response_time_percentile_100: Mapped[float] = Column(
+    response_time_percentile_100: Mapped[float] = mapped_column(
         Float,
         name="response_time_percentile_100",
         default=0.0,
         nullable=False,
     )
-
-    @classmethod
-    def get_average_allowed_columns(cls):
-        return (
-            cls.response_time_percentile_50,
-            cls.response_time_percentile_60,
-            cls.response_time_percentile_70,
-            cls.response_time_percentile_80,
-            cls.response_time_percentile_90,
-            cls.response_time_percentile_95,
-            cls.response_time_percentile_99,
-            cls.response_time_percentile_100,
-        )

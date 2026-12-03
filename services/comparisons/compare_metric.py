@@ -11,7 +11,7 @@ class CompareMetric(BaseModel):
     expected: float
     direction: ComparePercentDirection = Field(exclude=True)
 
-    @computed_field(alias="compare")
+    @computed_field(alias="compare")  # type: ignore[prop-decorator]
     @property
     def compare(self) -> float:
         return get_compare_percent(

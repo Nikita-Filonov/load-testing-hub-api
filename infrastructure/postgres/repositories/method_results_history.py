@@ -5,26 +5,17 @@ from sqlalchemy import select
 
 from infrastructure.postgres.client import PostgresSession
 from infrastructure.postgres.models import MethodResultsHistoryModel
-from infrastructure.postgres.models.base.content_length import ContentLengthModelDict
-from infrastructure.postgres.models.base.datetime import DatetimeModelDict
-from infrastructure.postgres.models.base.metrics import MetricsModelDict
-from infrastructure.postgres.models.base.number_of_users import NumberOfUsersModelDict
 from infrastructure.postgres.repositories.base import BasePostgresRepository
-
-
-class CreateMethodResultsHistoryModelDict(
-    MetricsModelDict, DatetimeModelDict, NumberOfUsersModelDict, ContentLengthModelDict
-):
-    method_result_id: int
+from tools.schema.metrics.history import ResultsHistory
 
 
 class MethodResultsHistoryRepository(BasePostgresRepository[MethodResultsHistoryModel]):
     model = MethodResultsHistoryModel
 
     async def create_multiple(
-        self, data: list[CreateMethodResultsHistoryModelDict]
+        self, *, method_result_id: int, samples: Sequence[ResultsHistory]
     ) -> None:
-        self.session.add_all([self.model(**row) for row in data])
+        self.session.add_all([self.model(method_result_id=method_result_id, **sample.model_dump()) for sample in samples])
         await self.session.flush()
 
     async def filter_by_method_result_id(

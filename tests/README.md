@@ -2,10 +2,11 @@
 
 `tests/suites` mirrors the application domains. Unit tests exercise calculations, schemas and controllers with small fixtures in `tests/fixtures`. HTTP contract tests in `tests/suites/api` send requests through the FastAPI application and use PostgreSQL for persistence. The public OpenAPI snapshot records paths, methods, query aliases, payload envelopes and success statuses. An asterisk marks a required field.
 
-Run the unit suite and OpenAPI check with an installed test environment.
+Install the development checks, then run mypy on the application and pytest on the unit suite and OpenAPI contract.
 
 ```sh
 python -m pip install '.[test,lint]'
+python -m mypy
 python -m pytest -m 'not integration'
 ```
 

@@ -1,5 +1,5 @@
-from sqlalchemy import Column, Integer, String, func, select
-from sqlalchemy.orm import Mapped, column_property
+from sqlalchemy import Integer, String, func, select
+from sqlalchemy.orm import column_property, Mapped, mapped_column
 
 from infrastructure.postgres.models import LoadTestResultsModel, ScenariosModel
 from infrastructure.postgres.models.base.status import ModelStatus, StatusModel
@@ -8,11 +8,13 @@ from infrastructure.postgres.models.base.status import ModelStatus, StatusModel
 class ServicesModel(StatusModel):
     __tablename__ = "services"
 
-    id: Mapped[int] = Column(Integer, nullable=False, primary_key=True, autoincrement=True)
-    url: Mapped[str] = Column(String(250), nullable=False)
-    name: Mapped[str] = Column(String(100), nullable=False)
-    cluster: Mapped[str] = Column(String(100), nullable=True)
-    namespace: Mapped[str] = Column(String(250), nullable=True)
+    id: Mapped[int] = mapped_column(
+        Integer, nullable=False, primary_key=True, autoincrement=True
+    )
+    url: Mapped[str] = mapped_column(String(250), nullable=False)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    cluster: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    namespace: Mapped[str | None] = mapped_column(String(250), nullable=True)
 
     number_of_scenarios: Mapped[int] = column_property(
         select(func.count(ScenariosModel.id).label('number_of_scenarios'))

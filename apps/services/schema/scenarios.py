@@ -59,8 +59,8 @@ class CreateScenarioRequest(BaseModel):
     tags: list[ScenarioTag]
     version: str = Field(min_length=1, max_length=50)
     service_id: int = Field(alias="serviceId")
-    ratio_total: RatioResultList = Field(alias="ratioTotal", default=[])
-    ratio_per_class: RatioResultList = Field(alias="ratioPerClass", default=[])
+    ratio_total: RatioResultList = Field(alias="ratioTotal", default=RatioResultList())
+    ratio_per_class: RatioResultList = Field(alias="ratioPerClass", default=RatioResultList())
     number_of_users: int = Field(alias="numberOfUsers")
     runtime_duration: str = Field(alias="runtimeDuration", min_length=1, max_length=50)
 

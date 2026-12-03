@@ -8,11 +8,14 @@ from infrastructure.postgres.models import ExceptionResultsModel
 from infrastructure.postgres.repositories.base import BasePostgresRepository
 
 
-class CreateExceptionResultsModelDict(TypedDict):
+class ExceptionResultFields(TypedDict):
     message: str
     details: str
-    load_test_result_id: int
     number_of_exceptions: int
+
+
+class CreateExceptionResultsModelDict(ExceptionResultFields):
+    load_test_result_id: int
 
 
 class ExceptionResultsRepository(BasePostgresRepository[ExceptionResultsModel]):
