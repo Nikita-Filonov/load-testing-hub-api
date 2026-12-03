@@ -126,12 +126,12 @@ async def test_multi_result_comparison_summarizes_each_metric_across_references(
     load_test_results_repository: SimpleNamespace,
 ) -> None:
     earlier = Record(**{**load_result_record.__dict__, "id": 9, "requests_per_second": 80})
-    later = Record(**{**load_result_record.__dict__, "id": 10, "requests_per_second": 120})
+    later = Record(**{**load_result_record.__dict__, "id": 10, "requests_per_second": 160})
     actual_post = record_factory(method="POST /api/tests", protocol="http")
     expected_get_earlier = record_factory(method="GET /api/tests", protocol="http", requests_per_second=60)
-    expected_get_later = record_factory(method="GET /api/tests", protocol="http", requests_per_second=140)
-    expected_post_earlier = record_factory(method="POST /api/tests", protocol="http", requests_per_second=70)
-    expected_post_later = record_factory(method="POST /api/tests", protocol="http", requests_per_second=130)
+    expected_get_later = record_factory(method="GET /api/tests", protocol="http", requests_per_second=100)
+    expected_post_earlier = record_factory(method="POST /api/tests", protocol="http", requests_per_second=90)
+    expected_post_later = record_factory(method="POST /api/tests", protocol="http", requests_per_second=150)
     load_test_results_repository.get_by_id.return_value = load_result_record
     load_test_results_repository.filter_by_ids.return_value = [earlier, later]
     method_results_repository.filter_by_load_test_result_id.return_value = [method_result_record, actual_post]
@@ -150,5 +150,14 @@ async def test_multi_result_comparison_summarizes_each_metric_across_references(
     assert [item.method for item in response.compares[0].method_result_compares] == [
         "GET /api/tests", "POST /api/tests"
     ]
-    assert response.summary.load_test_result_compare.requests_per_second.expected == 100
-    assert [item.requests_per_second.expected for item in response.summary.method_result_compares] == [100, 100]
+    for comparison, expected in zip(response.compares, [(60, 90), (100, 150)]):
+        assert tuple(metric.requests_per_second.expected for metric in comparison.method_result_compares) == expected
+
+    # Compare against the mean of the raw baselines, rather than averaging percentages.
+    summary = response.summary.load_test_result_compare.requests_per_second
+    assert (summary.actual, summary.expected, summary.compare) == (100, 120, -16.67)
+    methods = {
+        item.method: (item.requests_per_second.expected, item.requests_per_second.compare)
+        for item in response.summary.method_result_compares
+    }
+    assert methods == {"GET /api/tests": (80, 25), "POST /api/tests": (120, -16.67)}
